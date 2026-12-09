@@ -16,7 +16,8 @@ source=中華民國山岳協會 network=能高安東軍縱走。里程碼取自 
 （公里），沒有時取 name 去掉結尾的 K，乘以 10。同一個里程碼有兩個不同位置的
 里程樁時不寫檔，列出兩組座標，先到 OpenStreetMap 上修正。
 
-各路線用的標籤寫在 routes.yaml 那條路線上方的註解。重取後用 git diff 看座標
+各路線用的標籤寫在 routes.yaml 那條路線上方的註解。收到路標位置不符的回報，
+或 OpenStreetMap 上這條路線的里程樁有人修改時重取。重取後用 git diff 看座標
 變了哪些，確認是 OpenStreetMap 上有人修正位置，再提交。
 """
 import csv

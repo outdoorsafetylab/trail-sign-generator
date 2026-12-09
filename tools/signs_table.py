@@ -51,8 +51,16 @@ def first(row, *keys):
 
 
 def read_csv(path):
+    """表頭的欄名，與每一列：(在檔案裡的列號, 欄名對值)。"""
     with open(path, encoding='utf-8-sig', newline='') as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        rows = [(reader.line_num, row) for row in reader]
+        return reader.fieldnames or [], rows
+
+
+def is_number(v):
+    """里程碼只收半形數字。"""
+    return v.isascii() and v.isdigit()
 
 
 def coordinate(lat, lng):
@@ -75,11 +83,11 @@ def route_signs(root, route, errors):
         errors.append('%s：找不到 %s' % (label, route['data']))
         return []
     landmark, place, numbers = {}, {}, set()
-    rows = read_csv(data)
-    if rows and '里程' not in rows[0]:
+    fields, rows = read_csv(data)
+    if '里程' not in fields:
         errors.append('%s：%s 沒有「里程」欄' % (label, route['data']))
         return []
-    for line, row in enumerate(rows, 2):
+    for line, row in rows:
         where = '%s 第 %d 列' % (route['data'], line)
         no = first(row, '里程')
         name = first(row, '地標名稱')
@@ -89,7 +97,7 @@ def route_signs(root, route, errors):
             if name or lat or lng:
                 errors.append('%s：%s有資料但沒有里程碼' % (label, where))
             continue
-        if not no.isdigit():
+        if not is_number(no):
             errors.append('%s：%s的里程碼「%s」不是整數' % (label, where, no))
             continue
         no = int(no)
@@ -107,10 +115,10 @@ def route_signs(root, route, errors):
         if not os.path.exists(path):
             errors.append('%s：找不到 %s' % (label, route['positions']))
             return []
-        for line, row in enumerate(read_csv(path), 2):
+        for line, row in read_csv(path)[1]:
             where = '%s 第 %d 列' % (route['positions'], line)
             no = (row.get('里程') or '').strip()
-            if not no.isdigit():
+            if not is_number(no):
                 errors.append('%s：%s的里程碼「%s」不是整數' % (label, where, no))
                 continue
             no = int(no)

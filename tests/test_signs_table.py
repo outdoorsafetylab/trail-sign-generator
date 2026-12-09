@@ -112,13 +112,23 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual(errors, ['AA100：a/AA100.csv 第 4 列的里程碼「2O」不是整數',
                                   'AA100：a/AA100.csv 第 5 列有資料但沒有里程碼'])
 
+    def test_an_error_names_the_line_in_the_file_and_only_ascii_digits_count(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+        ''')
+        # 表頭後有一個空行，錯的那一列在檔案的第 4 列。
+        self.put('a/AA100.csv', HEADER + '\n甲線,0,,24.1,121.1\n甲線,²,,24.2,121.2\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：a/AA100.csv 第 4 列的里程碼「²」不是整數'])
+
     def test_a_csv_without_the_number_column_stops(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
         ''')
-        self.put('a/AA100.csv', '路線名稱,里程碼,緯度,經度\n甲線,0,24.1,121.1\n')
-        _, errors = self.build()
-        self.assertEqual(errors, ['AA100：a/AA100.csv 沒有「里程」欄'])
+        for text in ('路線名稱,里程碼,緯度,經度\n甲線,0,24.1,121.1\n', '路線名稱,里程碼,緯度,經度\n', ''):
+            self.put('a/AA100.csv', text)
+            _, errors = self.build()
+            self.assertEqual(errors, ['AA100：a/AA100.csv 沒有「里程」欄'], repr(text))
 
     def test_an_invalid_coordinate_stops(self):
         self.routes('''

@@ -1,6 +1,6 @@
 # 新增或更正路線
 
-這個 repo 收錄各協會施作的系統化編碼路標。合併到 master 後，全部路線的總表會更新到 <https://gpx.oslab.tw/trail-signs/>。
+這個 repo 收錄各協會施作的系統化編碼路標。合併到 master 後，由維護者把全部路線的總表同步到 <https://gpx.oslab.tw/trail-signs/>。CI 只檢查資料、不會自動發佈。
 
 ## 送資料之前
 

@@ -58,6 +58,7 @@
   operator: 中華民國山岳協會
   license: CC0-1.0
   data: 雪山西稜/SM302.csv
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 old_operator=林務局東勢林區管理處
 - code: SM400
   name: 白姑大山
   color: '#ffff00'
@@ -66,6 +67,7 @@
   data: 白姑大山/SM400.csv
   positions: 白姑大山/SM400_positions.csv
   source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=能高安東軍縱走
 - code: CM320
   name: 能高安東軍
   color: '#ffff00'
@@ -75,6 +77,7 @@
   positions: 能高安東軍/CM320_positions.csv
   source: OpenStreetMap
   unplaced: [418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432]
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 note=安東軍山路線
 - code: CM323
   name: 安東軍山支線
   color: '#ff9000'

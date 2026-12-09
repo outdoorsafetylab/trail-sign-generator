@@ -13,7 +13,11 @@ taiwan-latest.osm.pbf：
 
 標籤=值 用來挑出這條路線的里程樁，全部符合才算，例如
 source=中華民國山岳協會 network=能高安東軍縱走。里程碼取自 distance 標籤
-（公里），沒有時取 name 去掉結尾的 K，乘以 10。
+（公里），沒有時取 name 去掉結尾的 K，乘以 10。同一個里程碼有兩個不同位置的
+里程樁時不寫檔，列出兩組座標，先到 OpenStreetMap 上修正。
+
+各路線用的標籤寫在 routes.yaml 那條路線上方的註解。重取後用 git diff 看座標
+變了哪些，確認是 OpenStreetMap 上有人修正位置，再提交。
 """
 import csv
 import json
@@ -55,17 +59,29 @@ def number(p):
     return None
 
 
+def places(found, want):
+    """符合 want 每個標籤的里程樁，依里程碼給座標。同一個里程碼有兩個不同位置
+    的里程樁時回傳錯誤，不替人挑一個。"""
+    place, errors = {}, []
+    for p in found:
+        if all(p.get(k) == v for k, v in want.items()):
+            no = number(p)
+            if no is None:
+                continue
+            here = (round(p['lat'], 6), round(p['lng'], 6))
+            if place.setdefault(no, here) != here:
+                errors.append('里程碼 %d 有兩個里程樁：%.6f,%.6f 與 %.6f,%.6f' % ((no,) + place[no] + here))
+    return place, errors
+
+
 def main():
     if len(sys.argv) < 4 or any('=' not in a for a in sys.argv[3:]):
         sys.exit(__doc__)
     pbf, out = sys.argv[1], sys.argv[2]
     want = dict(a.split('=', 1) for a in sys.argv[3:])
-    place = {}
-    for p in milestones(pbf):
-        if all(p.get(k) == v for k, v in want.items()):
-            no = number(p)
-            if no is not None:
-                place.setdefault(no, (p['lat'], p['lng']))
+    place, errors = places(milestones(pbf), want)
+    if errors:
+        sys.exit('\n'.join(errors))
     if not place:
         sys.exit('沒有符合 %s 的里程樁' % ' '.join(sys.argv[3:]))
     with open(out, 'w', encoding='utf-8', newline='') as f:

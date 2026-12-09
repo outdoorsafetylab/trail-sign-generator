@@ -14,6 +14,8 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 - 路線代碼重複；沒有代碼的路線，名稱重複
 - routes.yaml 少了必填欄位、授權不是 CC0-1.0 或 ODbL-1.0，或檔案不存在
 - 座標取自 OpenStreetMap 的路線標成 CC0
+- 牌面 CSV 沒有「里程」欄、里程碼不是整數，或有地標、座標卻沒有里程碼
+- 座標不是有效的緯度、經度（不是數字、超出範圍，例如緯度與經度填反）
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標，且沒有列在這條路線的 unplaced
 - 座標檔裡有牌面上沒有的里程碼
@@ -24,6 +26,7 @@ import csv
 import datetime
 import html
 import json
+import math
 import os
 import sys
 
@@ -53,6 +56,17 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def coordinate(lat, lng):
+    """緯度、經度字串轉成數字，不是有限數字或超出範圍時回傳 None。"""
+    try:
+        lat, lng = float(lat), float(lng)
+    except ValueError:
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lng) and -90 <= lat <= 90 and -180 <= lng <= 180):
+        return None
+    return round(lat, 6), round(lng, 6)
+
+
 def route_signs(root, route, errors):
     """一條路線的路標，依里程碼排序。錯誤加進 errors。"""
     label = route['code'] or route['name']
@@ -61,30 +75,52 @@ def route_signs(root, route, errors):
         errors.append('%s：找不到 %s' % (label, route['data']))
         return []
     landmark, place, numbers = {}, {}, set()
-    for row in read_csv(data):
+    rows = read_csv(data)
+    if rows and '里程' not in rows[0]:
+        errors.append('%s：%s 沒有「里程」欄' % (label, route['data']))
+        return []
+    for line, row in enumerate(rows, 2):
+        where = '%s 第 %d 列' % (route['data'], line)
         no = first(row, '里程')
+        name = first(row, '地標名稱')
+        lat, lng = first(row, '緯度(DD)', '緯度'), first(row, '經度(DD)', '經度')
+        if not no:
+            # 補滿版面的空白牌：沒有里程碼，也沒有地標與座標。
+            if name or lat or lng:
+                errors.append('%s：%s有資料但沒有里程碼' % (label, where))
+            continue
         if not no.isdigit():
+            errors.append('%s：%s的里程碼「%s」不是整數' % (label, where, no))
             continue
         no = int(no)
         numbers.add(no)
-        name = first(row, '地標名稱')
         if name:
             landmark.setdefault(no, name)
-        lat, lng = first(row, '緯度(DD)', '緯度'), first(row, '經度(DD)', '經度')
-        if lat and lng and 'positions' not in route:
-            here = (round(float(lat), 6), round(float(lng), 6))
-            if place.setdefault(no, here) != here:
+        if (lat or lng) and 'positions' not in route:
+            here = coordinate(lat, lng)
+            if here is None:
+                errors.append('%s：%s的座標「%s, %s」不是有效的緯度、經度' % (label, where, lat, lng))
+            elif place.setdefault(no, here) != here:
                 errors.append('%s：里程碼 %d 有兩組座標' % (label, no))
     if 'positions' in route:
         path = os.path.join(root, route['positions'])
         if not os.path.exists(path):
             errors.append('%s：找不到 %s' % (label, route['positions']))
             return []
-        for row in read_csv(path):
-            no = int(row['里程'])
+        for line, row in enumerate(read_csv(path), 2):
+            where = '%s 第 %d 列' % (route['positions'], line)
+            no = (row.get('里程') or '').strip()
+            if not no.isdigit():
+                errors.append('%s：%s的里程碼「%s」不是整數' % (label, where, no))
+                continue
+            no = int(no)
+            here = coordinate(row.get('緯度') or '', row.get('經度') or '')
+            if here is None:
+                errors.append('%s：%s的座標不是有效的緯度、經度' % (label, where))
+                continue
             if no in place:
                 errors.append('%s：座標檔裡里程碼 %d 出現兩次' % (label, no))
-            place[no] = (round(float(row['緯度']), 6), round(float(row['經度']), 6))
+            place[no] = here
     unplaced = set(route.get('unplaced', []))
     missing = sorted(numbers - set(place) - unplaced)
     if missing:
@@ -183,7 +219,7 @@ def page(signs, built):
         count[key] = count.get(key, 0) + 1
     e = html.escape
     downloads = '\n'.join(
-        '<p class="dl"><b>%s 路線 %d 支</b><a href="signs-%s.csv">下載 CSV</a><a href="signs-%s.geojson">下載 GeoJSON</a></p>' % (
+        '<p class="dl"><b>%s 路線 %d 支</b><a href="signs-%s.csv" download>下載 CSV</a><a href="signs-%s.geojson" download>下載 GeoJSON</a></p>' % (
             name, sum(1 for s in signs if s['license'] == lic), code, code)
         for lic, (code, name, _) in LICENSES.items())
     rows = '\n'.join(

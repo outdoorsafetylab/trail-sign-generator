@@ -12,6 +12,7 @@ import textwrap
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
+import osm_positions  # noqa: E402
 import signs_table  # noqa: E402
 
 HEADER = '路線名稱,里程,地標名稱,緯度,經度\n'
@@ -101,6 +102,45 @@ class SignsTableTest(unittest.TestCase):
         _, errors = self.build()
         self.assertEqual(errors, ['BB200：座標檔裡里程碼 0 出現兩次', 'BB200：座標檔的里程碼 5 不在牌面上'])
 
+    def test_a_mistyped_row_stops_and_a_blank_spare_does_not(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+        ''')
+        # 第 3 列是補滿版面的空白牌；第 4 列 20 誤打成 2O；第 5 列有地標卻沒有里程碼。
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,,,,\n甲線,2O,,24.2,121.2\n甲線,,岔路,,\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：a/AA100.csv 第 4 列的里程碼「2O」不是整數',
+                                  'AA100：a/AA100.csv 第 5 列有資料但沒有里程碼'])
+
+    def test_a_csv_without_the_number_column_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', '路線名稱,里程碼,緯度,經度\n甲線,0,24.1,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：a/AA100.csv 沒有「里程」欄'])
+
+    def test_an_invalid_coordinate_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: ODbL-1.0, data: b/BB200.csv,
+               positions: b/BB200_positions.csv, source: OpenStreetMap}
+        ''')
+        # 緯度經度填反、NaN、只填一半。
+        self.put('a/AA100.csv', HEADER + '甲線,0,,121.1,24.1\n甲線,1,,nan,121.1\n甲線,2,,24.1,\n')
+        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n1,\n')
+        self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,121.1,23.1\n1,inf,121.2\n')
+        _, errors = self.build()
+        self.assertEqual(errors, [
+            'AA100：a/AA100.csv 第 2 列的座標「121.1, 24.1」不是有效的緯度、經度',
+            'AA100：a/AA100.csv 第 3 列的座標「nan, 121.1」不是有效的緯度、經度',
+            'AA100：a/AA100.csv 第 4 列的座標「24.1, 」不是有效的緯度、經度',
+            'AA100：里程碼 0,1,2 沒有座標',
+            'BB200：b/BB200_positions.csv 第 2 列的座標不是有效的緯度、經度',
+            'BB200：b/BB200_positions.csv 第 3 列的座標不是有效的緯度、經度',
+            'BB200：里程碼 0,1 沒有座標',
+        ])
+
     def test_a_repeated_route_stops(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
@@ -182,6 +222,21 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual(g['license'], 'CC0-1.0')
         self.assertEqual(g['features'][0]['geometry'], {'type': 'Point', 'coordinates': [121.5, 24.123457]})
         self.assertEqual(g['features'][0]['properties']['route_name'], '無代碼山徑')
+
+
+
+class OsmPositionsTest(unittest.TestCase):
+    def test_two_milestones_with_one_number_in_different_places_stop(self):
+        found = [
+            {'network': '甲', 'distance': '1.0', 'lat': 24.1, 'lng': 121.1},
+            {'network': '甲', 'distance': '1.0', 'lat': 24.2, 'lng': 121.2},
+            {'network': '甲', 'name': '1.1K', 'lat': 24.3, 'lng': 121.3},
+            {'network': '甲', 'name': '1.1K', 'lat': 24.3, 'lng': 121.3},
+            {'network': '乙', 'distance': '1.2', 'lat': 24.4, 'lng': 121.4},
+        ]
+        place, errors = osm_positions.places(found, {'network': '甲'})
+        self.assertEqual(place, {10: (24.1, 121.1), 11: (24.3, 121.3)})
+        self.assertEqual(errors, ['里程碼 10 有兩個里程樁：24.100000,121.100000 與 24.200000,121.200000'])
 
 
 if __name__ == '__main__':

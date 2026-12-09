@@ -10,7 +10,7 @@ This document is the single source of truth for the project’s purpose, archite
 
 **Who:** Maintainers and contributors (e.g. 中華民國山岳協會, trail admins). Output is sent to vendors (e.g. 科邁銘板) for production; production tooling rights are via 桃園市山岳協會.
 
-**Scope:** This repo owns the generator only: spec format, pipeline, and Docker. It does not own print specs, vendor contracts, or trail content authoring workflows. [WORKFLOW.md](WORKFLOW.md) describes the whole sign-building workflow for orientation; the steps outside this repo belong to their own tools.
+**Scope:** This repo owns the generator (spec format, pipeline, and Docker) and the sign table: the record of every hung sign on the routes listed in `routes.yaml`, built by `tools/signs_table.py` and published as one CC0 file and one ODbL file, by each route's licence ([DATA-LICENSE.md](DATA-LICENSE.md)), so that other associations can add the routes they build ([CONTRIBUTING.md](CONTRIBUTING.md)). It does not own print specs, vendor contracts, or trail content authoring workflows. [WORKFLOW.md](WORKFLOW.md) describes the whole sign-building workflow for orientation; the steps outside this repo belong to their own tools.
 
 ---
 
@@ -79,6 +79,8 @@ See [docker/Dockerfile](docker/Dockerfile) and [README.md](README.md) for exact 
 | Alternative generator | [generate.py](generate.py) — same behavior for environments without Ruby; port of generate.rb |
 | Docker launcher (GUI) | [run_tsg_docker.py](run_tsg_docker.py) — selects PWD and YAML, runs `docker run ... rudychung/tsg <yaml>` |
 | Batch run | [Makefile](Makefile) — runs the milestone and blank YAMLs for the given trail and line codes |
+| Sign table | [routes.yaml](routes.yaml), [tools/signs_table.py](tools/signs_table.py) — every hung sign as `signs-cc0.*` and `signs-odbl.*` (CSV and GeoJSON) and a summary page; CI checks them on every PR ([.github/workflows/signs.yml](.github/workflows/signs.yml)); they are served at https://gpx.oslab.tw/trail-signs/ |
+| OSM positions | [tools/osm_positions.py](tools/osm_positions.py) — run by hand: a route's sign positions from OpenStreetMap milestones, when its CSV has none |
 
 ---
 

@@ -1,0 +1,89 @@
+# 總表收錄的路線，一條路線一筆。tools/signs_table.py 從這裡產生總表。
+#
+#   code      路線代碼，跟牌面一樣；沒有代碼的路線留空字串，改用 name 辨認
+#   name      路線名稱
+#   color     路線底色，地圖用
+#   operator  施作單位
+#   license   授權：CC0-1.0 或 ODbL-1.0。座標取自 OpenStreetMap 的路線只能是
+#             ODbL-1.0；找回原始航跡、換成自己的座標後可以改 CC0-1.0
+#   installed 施作日期，YYYY 或 YYYY-MM；不知道就不寫
+#   data      牌面 CSV，相對於 repo 根目錄
+#   positions 選填：另一份座標檔（欄位 里程、緯度、經度）。牌面 CSV 沒有座標時用
+#   source    選填：座標的來源，沒寫就是施作單位。取自 OpenStreetMap 的寫
+#             OpenStreetMap，總表會標明出處
+#   unplaced  選填：牌面上有、但還沒有座標的里程碼。這些路標不進總表；沒列在這裡
+#             又沒有座標，總表就不產生
+#
+# 同一個路線代碼只能出現一次；沒有代碼的路線，名稱只能出現一次。
+
+- code: YM150
+  name: 東小南山線
+  color: '#ffcc00'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 玉山後四峰/YM150.csv
+- code: YM151
+  name: 東小南鹿山支線
+  color: '#ff66ff'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 玉山後四峰/YM151.csv
+- code: YM160
+  name: 南玉山線
+  color: '#ffff00'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 玉山後四峰/YM160.csv
+- code: YM170
+  name: 鹿山線
+  color: '#00ff00'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 玉山後四峰/YM170.csv
+- code: SM300
+  name: 雪山西稜
+  color: '#ffff00'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 雪山西稜/SM300.csv
+- code: SM301
+  name: 中雪山支線
+  color: '#f58635'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 雪山西稜/SM301.csv
+- code: SM302
+  name: 火石山支線
+  color: '#f58635'
+  operator: 中華民國山岳協會
+  license: CC0-1.0
+  data: 雪山西稜/SM302.csv
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 old_operator=林務局東勢林區管理處
+- code: SM400
+  name: 白姑大山
+  color: '#ffff00'
+  operator: 中華民國山岳協會
+  license: ODbL-1.0
+  data: 白姑大山/SM400.csv
+  positions: 白姑大山/SM400_positions.csv
+  source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=能高安東軍縱走
+- code: CM320
+  name: 能高安東軍
+  color: '#ffff00'
+  operator: 中華民國山岳協會
+  license: ODbL-1.0
+  data: 能高安東軍/milestone.csv
+  positions: 能高安東軍/CM320_positions.csv
+  source: OpenStreetMap
+  unplaced: [418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432]
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 note=安東軍山路線
+- code: CM323
+  name: 安東軍山支線
+  color: '#ff9000'
+  operator: 中華民國山岳協會
+  license: ODbL-1.0
+  data: 能高安東軍/milestone2.csv
+  positions: 能高安東軍/CM323_positions.csv
+  source: OpenStreetMap
+  unplaced: [0]

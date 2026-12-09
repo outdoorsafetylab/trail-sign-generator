@@ -8,7 +8,7 @@ endif
 # Targets that take positional arguments, and every real target a positional
 # argument must not be confused with.
 TRAIL_TARGETS := clean generate docker/generate
-REAL_TARGETS := help clean generate test docker/build docker/generate
+REAL_TARGETS := help clean generate test signs docker/build docker/generate
 
 # `clean` is the first target in this file and was therefore make's default
 # goal, so a bare `make` silently deleted 白姑大山/output — a whole batch of
@@ -72,7 +72,8 @@ help:
 	@echo "  docker/generate <trailDir> <LINE_CODE...>  the same, inside the docker image"
 	@echo "  docker/build                               build the docker image"
 	@echo "  clean <trailDir>                           remove <trailDir>/output"
-	@echo "  test                                       regression tests (tests/run_tests.py)"
+	@echo "  test                                       regression tests (tests/run_tests.py, tests/test_signs_table.py)"
+	@echo "  signs                                      build the sign table into dist/ (tools/signs_table.py)"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make generate 白姑大山 SM400"
@@ -99,6 +100,13 @@ $(VENV)/.installed:
 
 test: $(VENV)/.installed
 	$(VENV)/bin/python3 tests/run_tests.py
+	$(VENV)/bin/python3 tests/test_signs_table.py
+
+# The sign table of every route in routes.yaml: dist/signs-cc0.* and
+# dist/signs-odbl.* (CSV and GeoJSON), one file per licence. Stops, listing why, when a route is repeated or a sign
+# has no place.
+signs: $(VENV)/.installed
+	$(VENV)/bin/python3 tools/signs_table.py
 
 # The milestone spec is required; the blank one is optional, because not every
 # line orders blank signs (several trails ship a milestone spec only).

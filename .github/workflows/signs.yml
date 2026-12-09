@@ -1,0 +1,26 @@
+# 路標總表：每個 PR 與合併到 master 時檢查資料並試產生一次。
+name: signs
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install pyyaml
+      - run: python3 tests/test_signs_table.py
+      - run: python3 tools/signs_table.py dist

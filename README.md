@@ -6,6 +6,16 @@
 
 從航跡到路標、施工航點與消防署定位資料的整條流程，見 [WORKFLOW.md](WORKFLOW.md)。
 
+## 路標總表
+
+已經掛上去的路標，由 `routes.yaml` 列出的路線產生一份總表，一支路標一筆，含路線代碼、里程碼、座標、地標與施作單位。合併到 master 後由維護者同步到 <https://gpx.oslab.tw/trail-signs/>（CI 只檢查、不發佈），有 CSV 與 GeoJSON 兩種格式，依授權分成 CC0 與 ODbL 兩份。本機產生：
+
+```bash
+$ make signs
+```
+
+每條路線的授權是 CC0 或 ODbL，見 [DATA-LICENSE.md](DATA-LICENSE.md)。其他協會要加入自己施作的路線，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 源起
 
 本專案源於[中華民國山岳協會](http://www.mountaineering.org.tw/)於2021年底施作[白姑大山路標](https://dongshih.forest.gov.tw/all-news/0068637)，為提升效率並有利於未來推廣，因此啟動此專案。
@@ -197,7 +207,7 @@ Page 2
 $ make test
 ```
 
-測試會把 repo 複製到暫存目錄，用 `tests/fakebin` 裡的替身取代 Inkscape、pdfunite 與 Ghostscript，再用 Ruby 與 Python 兩個產生器產生每一份 spec，比對產出的 SVG 與 `tests/expected/` 記錄的雜湊值；另用 `tests/fixtures/` 的小樣本檢查加印、補空、隱藏圖層與換色，以及應該停止產生的輸入。不會動到各步道的 `output/`。
+測試會把 repo 複製到暫存目錄，用 `tests/fakebin` 裡的替身取代 Inkscape、pdfunite 與 Ghostscript，再用 Ruby 與 Python 兩個產生器產生每一份 spec，比對產出的 SVG 與 `tests/expected/` 記錄的雜湊值；另用 `tests/fixtures/` 的小樣本檢查加印、補空、隱藏圖層與換色，以及應該停止產生的輸入。不會動到各步道的 `output/`。`tests/test_signs_table.py` 另外測路標總表。
 
 已送印的路標重新產生時必須和送印時相同，所以雜湊值不同就是失敗。確定是要的改變，例如新增步道或修改未送印的路標，再執行 `.venv/bin/python3 tests/run_tests.py --update` 更新雜湊值，並在 PR 說明哪些檔案改變。
 

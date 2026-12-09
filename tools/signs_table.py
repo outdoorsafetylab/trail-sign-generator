@@ -26,7 +26,6 @@ import csv
 import datetime
 import html
 import json
-import math
 import os
 import sys
 
@@ -57,12 +56,13 @@ def read_csv(path):
 
 
 def coordinate(lat, lng):
-    """緯度、經度字串轉成數字，不是有限數字或超出範圍時回傳 None。"""
+    """緯度、經度字串轉成數字，不是數字或超出範圍時回傳 None。NaN 與無限大比不過
+    範圍，一樣回傳 None。"""
     try:
         lat, lng = float(lat), float(lng)
     except ValueError:
         return None
-    if not (math.isfinite(lat) and math.isfinite(lng) and -90 <= lat <= 90 and -180 <= lng <= 180):
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         return None
     return round(lat, 6), round(lng, 6)
 

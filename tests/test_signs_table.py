@@ -83,7 +83,8 @@ class SignsTableTest(unittest.TestCase):
             - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, data: b/BB200.csv,
                positions: b/BB200_positions.csv, source: OpenStreetMap}
         ''')
-        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n1,\n')
+        # 牌面 CSV 自己的座標不算，以座標檔為準。
+        self.put('b/BB200.csv', '里程,地標名稱,緯度,經度\n0,岔路,25.0,120.0\n1,,25.1,120.1\n')
         self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,23.1,121.1\n1,23.2,121.2\n')
         signs, errors = self.build()
         self.assertEqual(errors, [])

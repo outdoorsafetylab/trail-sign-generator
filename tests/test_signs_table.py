@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""tools/signs_table.py 的測試：每個測試在暫存目錄裡放一份 routes.yaml 與 CSV。
+
+    python3 tests/test_signs_table.py
+"""
+import csv
+import json
+import os
+import sys
+import tempfile
+import textwrap
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools'))
+import signs_table  # noqa: E402
+
+HEADER = '路線名稱,里程,地標名稱,緯度,經度\n'
+
+
+class SignsTableTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def put(self, name, text):
+        path = os.path.join(self.root, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(textwrap.dedent(text).lstrip('\n'))
+
+    def routes(self, text):
+        self.put('routes.yaml', text)
+
+    def build(self):
+        return signs_table.build(self.root)
+
+    def test_spares_count_once_and_landmark_comes_from_any_row(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, installed: 2024-10, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,0,登山口,24.1,121.1\n甲線,1,,24.2,121.2\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        self.assertEqual([(s['no'], s['landmark']) for s in signs], [(0, '登山口'), (1, '')])
+        self.assertEqual(signs[0]['installed'], '2024-10')
+        self.assertEqual(signs[0]['source'], '甲協會')
+
+    def test_a_number_with_two_places_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,0,,24.3,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：里程碼 0 有兩組座標'])
+
+    def test_a_sign_without_a_place_stops_unless_unplaced(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,1,,,\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：里程碼 1 沒有座標'])
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, unplaced: [1]}
+        ''')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        self.assertEqual([s['no'] for s in signs], [0])
+
+    def test_an_unplaced_number_that_has_a_place_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, unplaced: [0]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：里程碼 0 已有座標，從 unplaced 拿掉'])
+
+    def test_positions_file_places_the_signs_and_names_its_source(self):
+        self.routes('''
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, data: b/BB200.csv,
+               positions: b/BB200_positions.csv, source: OpenStreetMap}
+        ''')
+        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n1,\n')
+        self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,23.1,121.1\n1,23.2,121.2\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        self.assertEqual([(s['no'], s['lat'], s['source']) for s in signs],
+                         [(0, 23.1, 'OpenStreetMap'), (1, 23.2, 'OpenStreetMap')])
+
+    def test_positions_file_with_a_number_not_on_the_signs_stops(self):
+        self.routes('''
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, data: b/BB200.csv,
+               positions: b/BB200_positions.csv}
+        ''')
+        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n')
+        self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,23.1,121.1\n0,23.1,121.1\n5,23.2,121.2\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['BB200：座標檔裡里程碼 0 出現兩次', 'BB200：座標檔的里程碼 5 不在牌面上'])
+
+    def test_a_repeated_route_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
+            - {code: AA100, name: 甲線二, color: '#ffff00', operator: 丙協會, data: a/AA100.csv}
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, data: a/AA100.csv}
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 戊協會, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['路線 AA100 出現兩次', '路線 無代碼山徑 出現兩次'])
+
+    def test_missing_fields_and_files_stop(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', data: a/AA100.csv}
+            - {code: CC300, name: 丙線, color: '#ffff00', operator: 丙協會, data: c/none.csv}
+        ''')
+        _, errors = self.build()
+        self.assertEqual(errors, ['routes.yaml 第 1 筆少了 operator', 'CC300：找不到 c/none.csv'])
+
+    def test_write_gives_csv_rows_and_geojson_points(self):
+        self.routes('''
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, data: d/x.csv}
+        ''')
+        self.put('d/x.csv', HEADER + '無代碼山徑,3,山頂,24.123456789,121.5\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        out = os.path.join(self.root, 'dist')
+        signs_table.write(signs, out)
+        with open(os.path.join(out, 'signs.csv'), encoding='utf-8') as f:
+            rows = list(csv.reader(f))
+        self.assertEqual(rows, [signs_table.CSV_HEADER,
+                                ['', '無代碼山徑', '3', '24.123457', '121.500000', '山頂', '丁協會', '', '丁協會']])
+        with open(os.path.join(out, 'signs.geojson'), encoding='utf-8') as f:
+            g = json.load(f)
+        self.assertEqual(g['features'][0]['geometry'], {'type': 'Point', 'coordinates': [121.5, 24.123457]})
+        self.assertEqual(g['features'][0]['properties']['route_name'], '無代碼山徑')
+
+
+if __name__ == '__main__':
+    unittest.main()

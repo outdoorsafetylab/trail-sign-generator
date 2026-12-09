@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""產生全部路線的路標總表：signs.csv 與 signs.geojson。
+"""產生全部路線的路標總表：signs.csv、signs.geojson，與說明頁 index.html。
 
 路線清單在 routes.yaml。每條路線讀它的牌面 CSV：里程碼取「里程」欄，地標取
 「地標名稱」，座標取「緯度(DD)」或「緯度」、「經度(DD)」或「經度」；有另給
@@ -16,6 +16,8 @@
     python3 tools/signs_table.py [輸出目錄，預設 dist]
 """
 import csv
+import datetime
+import html
 import json
 import os
 import sys
@@ -24,6 +26,8 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED = ('code', 'name', 'color', 'operator', 'data')
+REPO = 'https://github.com/outdoorsafetylab/trail-sign-generator'
+ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/'
 CSV_HEADER = ['路線代碼', '路線名稱', '里程碼', '緯度', '經度', '地標', '施作單位', '施作日期', '座標來源']
 
 
@@ -113,6 +117,62 @@ def build(root):
     return signs, errors
 
 
+PAGE = """<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系統化路標總表</title>
+<style>
+body{{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;max-width:960px;margin:0 auto;padding:16px;color:#212529;line-height:1.6}}
+h1{{font-size:1.5rem}} h2{{font-size:1.15rem;margin-top:1.6em}}
+table{{border-collapse:collapse;width:100%;font-size:.95rem}} .wrap{{overflow-x:auto}} th,td.c{{white-space:nowrap}}
+th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
+td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
+.dl a{{display:inline-block;margin:4px 12px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
+small{{color:#495057}}
+</style>
+</head>
+<body>
+<h1>系統化路標總表</h1>
+<p>各協會在步道上施作的編碼路標，一支路標一筆，含路線代碼、里程碼、座標與地標。山域報案時報出牌上的路線代碼與里程碼，就能對到位置。</p>
+<p class="dl"><a href="signs.csv">下載 CSV</a><a href="signs.geojson">下載 GeoJSON</a><a href="https://gpx.oslab.tw">在地圖上看</a></p>
+<p>目前 {routes} 條路線、{signs} 支路標。</p>
+<h2>路線</h2>
+<div class="wrap"><table>
+<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>座標來源</th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table></div>
+<h2>授權</h2>
+<p>總表以 <a href="{odbl}">Open Database License 1.0</a> 釋出：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標來源寫 OpenStreetMap 的路線，座標取自 © OpenStreetMap contributors。</p>
+<h2>新增或更正路線</h2>
+<p>資料放在 <a href="{repo}">trail-sign-generator</a>，每條路線一份牌面 CSV。新增路線的方式見 <a href="{repo}/blob/master/CONTRIBUTING.md">投稿說明</a>。</p>
+<p><small>產生於 {built}</small></p>
+</body>
+</html>
+"""
+
+
+def page(signs, built):
+    """說明頁：每條路線一列，加上下載連結與授權。"""
+    routes, count = [], {}
+    for s in signs:
+        key = (s['route'], s['route_name'])
+        if key not in count:
+            routes.append(s)
+        count[key] = count.get(key, 0) + 1
+    e = html.escape
+    rows = '\n'.join(
+        '<tr><td class="c">%s</td><td><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
+        '<td>%s</td><td class="n">%d</td><td>%s</td></tr>' % (
+            e(s['route']), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
+            count[(s['route'], s['route_name'])], e(s['source']))
+        for s in routes)
+    return PAGE.format(routes=len(routes), signs=len(signs), rows=rows, odbl=ODBL, repo=REPO, built=built)
+
+
 def write(signs, out):
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, 'signs.csv'), 'w', encoding='utf-8', newline='') as f:
@@ -131,6 +191,9 @@ def write(signs, out):
         json.dump({'type': 'FeatureCollection', 'features': features}, f,
                   ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
+    built = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
+    with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(page(signs, built))
 
 
 def main():

@@ -1,6 +1,6 @@
 # 新增或更正路線
 
-這個 repo 收錄各協會施作的系統化編碼路標。每次合併到 master，CI 會產生全部路線的總表，發佈在 <https://outdoorsafetylab.github.io/trail-sign-generator/>。
+這個 repo 收錄各協會施作的系統化編碼路標。合併到 master 後，全部路線的總表會更新到 <https://gpx.oslab.tw/trail-signs/>。
 
 ## 送資料之前
 

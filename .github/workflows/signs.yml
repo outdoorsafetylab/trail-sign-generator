@@ -1,4 +1,4 @@
-# 路標總表：每個 PR 檢查，合併到 master 後產生並發佈到 GitHub Pages。
+# 路標總表：每個 PR 與合併到 master 時檢查資料並試產生一次。
 name: signs
 
 on:
@@ -24,21 +24,3 @@ jobs:
       - run: pip install pyyaml
       - run: python3 tests/test_signs_table.py
       - run: python3 tools/signs_table.py dist
-      - if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  deploy:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5

@@ -79,7 +79,7 @@ See [docker/Dockerfile](docker/Dockerfile) and [README.md](README.md) for exact 
 | Alternative generator | [generate.py](generate.py) — same behavior for environments without Ruby; port of generate.rb |
 | Docker launcher (GUI) | [run_tsg_docker.py](run_tsg_docker.py) — selects PWD and YAML, runs `docker run ... rudychung/tsg <yaml>` |
 | Batch run | [Makefile](Makefile) — runs the milestone and blank YAMLs for the given trail and line codes |
-| Sign table | [routes.yaml](routes.yaml), [tools/signs_table.py](tools/signs_table.py) — every hung sign as `signs-cc0.*` and `signs-odbl.*` (CSV and GeoJSON) and a summary page; CI publishes them to GitHub Pages ([.github/workflows/signs.yml](.github/workflows/signs.yml)) |
+| Sign table | [routes.yaml](routes.yaml), [tools/signs_table.py](tools/signs_table.py) — every hung sign as `signs-cc0.*` and `signs-odbl.*` (CSV and GeoJSON) and a summary page; CI checks them on every PR ([.github/workflows/signs.yml](.github/workflows/signs.yml)); they are served at https://gpx.oslab.tw/trail-signs/ |
 | OSM positions | [tools/osm_positions.py](tools/osm_positions.py) — run by hand: a route's sign positions from OpenStreetMap milestones, when its CSV has none |
 
 ---

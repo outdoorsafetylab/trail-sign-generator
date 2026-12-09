@@ -145,7 +145,7 @@ h1{{font-size:1.5rem}} h2{{font-size:1.15rem;margin-top:1.6em}}
 table{{border-collapse:collapse;width:100%;font-size:.95rem}} .wrap{{overflow-x:auto}} th,td.c{{white-space:nowrap}}
 th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
-.dl{{margin:4px 0}} .dl b{{display:inline-block;min-width:7em}}
+.dl{{margin:4px 0}} .dl b{{display:inline-block;min-width:10em}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
 small{{color:#495057}}
 </style>

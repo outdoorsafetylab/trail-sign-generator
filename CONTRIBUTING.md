@@ -4,7 +4,7 @@
 
 ## 送資料之前
 
-- **授權**：路標資料以 ODbL 釋出，見 [DATA-LICENSE.md](DATA-LICENSE.md)。送出資料代表你同意以 ODbL 釋出。
+- **授權**：每條路線選一種，CC0 或 ODbL，見 [DATA-LICENSE.md](DATA-LICENSE.md)。CC0 誰都能不設條件地使用；ODbL 要求標出處、改過再公開要用同樣授權。送出資料代表你同意以選的授權釋出。座標從 OpenStreetMap 回溯的路線只能選 ODbL。
 - **有權釋出**：受林業及自然保育署、國家公園等機關委託施作的路線，資料可能依合約屬於委託機關。請先確認你的單位可以釋出。
 - **只收已經掛上去的路標**：還沒施作的路線先不要放。
 
@@ -14,8 +14,8 @@
    - `里程`：里程碼，整數。為了排滿版面多印的備品列可以重複，總表只算一支。
    - `地標名稱`：選填。
    - `緯度`、`經度`，或 `緯度(DD)`、`經度(DD)`：十進位度數。
-2. **座標檔**：牌面 CSV 沒有座標時才需要，欄位是 `里程`、`緯度`、`經度`。原始航跡找不回來、只能從 OpenStreetMap 的里程樁回溯時，可以用 `tools/osm_positions.py` 產生，`source` 寫 `OpenStreetMap`。
-3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、牌面 CSV 的路徑，各欄說明在檔案開頭。施作日期知道就寫。
+2. **座標檔**：牌面 CSV 沒有座標時才需要，欄位是 `里程`、`緯度`、`經度`。原始航跡找不回來、只能從 OpenStreetMap 的里程樁回溯時，可以用 `tools/osm_positions.py` 產生，`source` 寫 `OpenStreetMap`，授權選 ODbL。之後找回原始航跡，換成自己的座標檔、拿掉 `source`，就可以改成 CC0。
+3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、授權、牌面 CSV 的路徑，各欄說明在檔案開頭。施作日期知道就寫。
 
 送出前在本機跑：
 
@@ -26,6 +26,7 @@ make signs
 下列情形總表不會產生，會列出原因：
 
 - 路線代碼跟別條路線重複；沒有代碼的路線，名稱重複
+- 授權不是 CC0-1.0 或 ODbL-1.0；座標取自 OpenStreetMap 的路線選了 CC0
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標。確定還沒有座標的路標，列在這條路線的 `unplaced`
 - 座標檔裡有牌面上沒有的里程碼
@@ -33,7 +34,7 @@ make signs
 ## 怎麼送
 
 - **會用 GitHub**：fork 後送 pull request。
-- **不會用 GitHub**：開一個 [issue](https://github.com/outdoorsafetylab/trail-sign-generator/issues/new)，附上牌面 CSV 與施作單位、施作日期，由維護者代為加入。
+- **不會用 GitHub**：開一個 [issue](https://github.com/outdoorsafetylab/trail-sign-generator/issues/new)，附上牌面 CSV、施作單位、施作日期與選的授權，由維護者代為加入。
 
 ## 更正
 

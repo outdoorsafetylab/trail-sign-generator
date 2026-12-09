@@ -102,8 +102,8 @@ test: $(VENV)/.installed
 	$(VENV)/bin/python3 tests/run_tests.py
 	$(VENV)/bin/python3 tests/test_signs_table.py
 
-# The sign table of every route in routes.yaml, as dist/signs.csv and
-# dist/signs.geojson. Stops, listing why, when a route is repeated or a sign
+# The sign table of every route in routes.yaml: dist/signs-cc0.* and
+# dist/signs-odbl.* (CSV and GeoJSON), one file per licence. Stops, listing why, when a route is repeated or a sign
 # has no place.
 signs: $(VENV)/.installed
 	$(VENV)/bin/python3 tools/signs_table.py

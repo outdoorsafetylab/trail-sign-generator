@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""產生全部路線的路標總表：signs.csv、signs.geojson，與說明頁 index.html。
+"""產生全部路線的路標總表與說明頁 index.html。
+
+總表依授權分兩份，一份檔案只有一種授權：CC0 路線寫進 signs-cc0.csv 與
+signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。每條路線
+的授權寫在 routes.yaml。
 
 路線清單在 routes.yaml。每條路線讀它的牌面 CSV：里程碼取「里程」欄，地標取
 「地標名稱」，座標取「緯度(DD)」或「緯度」、「經度(DD)」或「經度」；有另給
@@ -8,7 +12,8 @@
 
 下列情形不產生總表、列出原因後結束，交給 CI 擋下：
 - 路線代碼重複；沒有代碼的路線，名稱重複
-- routes.yaml 少了必填欄位，或檔案不存在
+- routes.yaml 少了必填欄位、授權不是 CC0-1.0 或 ODbL-1.0，或檔案不存在
+- 座標取自 OpenStreetMap 的路線標成 CC0
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標，且沒有列在這條路線的 unplaced
 - 座標檔裡有牌面上沒有的里程碼
@@ -25,9 +30,13 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REQUIRED = ('code', 'name', 'color', 'operator', 'data')
+REQUIRED = ('code', 'name', 'color', 'operator', 'license', 'data')
 REPO = 'https://github.com/outdoorsafetylab/trail-sign-generator'
-ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/'
+# 每種授權：檔名用的代號、顯示名稱、授權全文。
+LICENSES = {
+    'CC0-1.0': ('cc0', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.zh-hant'),
+    'ODbL-1.0': ('odbl', 'ODbL 1.0', 'https://opendatacommons.org/licenses/odbl/1-0/'),
+}
 CSV_HEADER = ['路線代碼', '路線名稱', '里程碼', '緯度', '經度', '地標', '施作單位', '施作日期', '座標來源']
 
 
@@ -94,6 +103,7 @@ def route_signs(root, route, errors):
             'lat': lat, 'lng': lng, 'landmark': landmark.get(no, ''),
             'operator': route['operator'], 'installed': str(route.get('installed', '')),
             'source': route.get('source', route['operator']), 'color': route['color'],
+            'license': route['license'],
         })
     return signs
 
@@ -113,6 +123,12 @@ def build(root):
             errors.append('路線 %s 出現兩次' % key)
             continue
         seen.add(key)
+        if route['license'] not in LICENSES:
+            errors.append('%s：授權 %s 不是 %s' % (key, route['license'], ' 或 '.join(LICENSES)))
+            continue
+        if route.get('source') == 'OpenStreetMap' and route['license'] != 'ODbL-1.0':
+            errors.append('%s：座標取自 OpenStreetMap，授權只能是 ODbL-1.0' % key)
+            continue
         signs.extend(route_signs(root, route, errors))
     return signs, errors
 
@@ -129,24 +145,26 @@ h1{{font-size:1.5rem}} h2{{font-size:1.15rem;margin-top:1.6em}}
 table{{border-collapse:collapse;width:100%;font-size:.95rem}} .wrap{{overflow-x:auto}} th,td.c{{white-space:nowrap}}
 th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
-.dl a{{display:inline-block;margin:4px 12px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
+.dl{{margin:4px 0}} .dl b{{display:inline-block;min-width:7em}}
+.dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
 small{{color:#495057}}
 </style>
 </head>
 <body>
 <h1>系統化路標總表</h1>
 <p>各協會在步道上施作的編碼路標，一支路標一筆，含路線代碼、里程碼、座標與地標。山域報案時報出牌上的路線代碼與里程碼，就能對到位置。</p>
-<p class="dl"><a href="signs.csv">下載 CSV</a><a href="signs.geojson">下載 GeoJSON</a><a href="https://gpx.oslab.tw">在地圖上看</a></p>
-<p>目前 {routes} 條路線、{signs} 支路標。</p>
+<p>目前 {routes} 條路線、{signs} 支路標，依授權分成兩份，一份檔案只有一種授權。<a href="https://gpx.oslab.tw">在地圖上看全部路線</a>。</p>
+{downloads}
 <h2>路線</h2>
 <div class="wrap"><table>
-<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>座標來源</th></tr></thead>
+<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>座標來源</th><th>授權</th></tr></thead>
 <tbody>
 {rows}
 </tbody>
 </table></div>
 <h2>授權</h2>
-<p>總表以 <a href="{odbl}">Open Database License 1.0</a> 釋出：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標來源寫 OpenStreetMap 的路線，座標取自 © OpenStreetMap contributors。</p>
+<p><a href="{cc0}">CC0 1.0</a> 那份放棄所有權利，怎麼用都可以，不必標出處。</p>
+<p><a href="{odbl}">ODbL 1.0</a> 那份使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標取自 OpenStreetMap 的路線只能用這份，座標 © OpenStreetMap contributors。施作單位找回原始航跡、換成自己的座標後，這些路線會改成 CC0。</p>
 <h2>新增或更正路線</h2>
 <p>資料放在 <a href="{repo}">trail-sign-generator</a>，每條路線一份牌面 CSV。新增路線的方式見 <a href="{repo}/blob/master/CONTRIBUTING.md">投稿說明</a>。</p>
 <p><small>產生於 {built}</small></p>
@@ -156,7 +174,7 @@ small{{color:#495057}}
 
 
 def page(signs, built):
-    """說明頁：每條路線一列，加上下載連結與授權。"""
+    """說明頁：兩份總表的下載連結、每條路線一列、授權說明。"""
     routes, count = [], {}
     for s in signs:
         key = (s['route'], s['route_name'])
@@ -164,33 +182,41 @@ def page(signs, built):
             routes.append(s)
         count[key] = count.get(key, 0) + 1
     e = html.escape
+    downloads = '\n'.join(
+        '<p class="dl"><b>%s 路線 %d 支</b><a href="signs-%s.csv">下載 CSV</a><a href="signs-%s.geojson">下載 GeoJSON</a></p>' % (
+            name, sum(1 for s in signs if s['license'] == lic), code, code)
+        for lic, (code, name, _) in LICENSES.items())
     rows = '\n'.join(
         '<tr><td class="c">%s</td><td><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
-        '<td>%s</td><td class="n">%d</td><td>%s</td></tr>' % (
+        '<td>%s</td><td class="n">%d</td><td>%s</td><td class="c">%s</td></tr>' % (
             e(s['route']), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
-            count[(s['route'], s['route_name'])], e(s['source']))
+            count[(s['route'], s['route_name'])], e(s['source']), e(LICENSES[s['license']][1]))
         for s in routes)
-    return PAGE.format(routes=len(routes), signs=len(signs), rows=rows, odbl=ODBL, repo=REPO, built=built)
+    return PAGE.format(routes=len(routes), signs=len(signs), downloads=downloads, rows=rows,
+                       cc0=LICENSES['CC0-1.0'][2], odbl=LICENSES['ODbL-1.0'][2], repo=REPO, built=built)
 
 
 def write(signs, out):
+    """每種授權寫一份 CSV 與 GeoJSON，沒有路線的授權也寫一份空的，網址才固定。"""
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, 'signs.csv'), 'w', encoding='utf-8', newline='') as f:
-        w = csv.writer(f, lineterminator='\n')
-        w.writerow(CSV_HEADER)
-        for s in signs:
-            w.writerow([s['route'], s['route_name'], s['no'], '%.6f' % s['lat'], '%.6f' % s['lng'],
-                        s['landmark'], s['operator'], s['installed'], s['source']])
-    features = [{
-        'type': 'Feature',
-        'geometry': {'type': 'Point', 'coordinates': [s['lng'], s['lat']]},
-        'properties': {k: s[k] for k in ('route', 'route_name', 'no', 'landmark', 'operator',
-                                         'installed', 'source', 'color')},
-    } for s in signs]
-    with open(os.path.join(out, 'signs.geojson'), 'w', encoding='utf-8') as f:
-        json.dump({'type': 'FeatureCollection', 'features': features}, f,
-                  ensure_ascii=False, separators=(',', ':'))
-        f.write('\n')
+    for lic, (code, _, _) in LICENSES.items():
+        mine = [s for s in signs if s['license'] == lic]
+        with open(os.path.join(out, 'signs-%s.csv' % code), 'w', encoding='utf-8', newline='') as f:
+            w = csv.writer(f, lineterminator='\n')
+            w.writerow(CSV_HEADER)
+            for s in mine:
+                w.writerow([s['route'], s['route_name'], s['no'], '%.6f' % s['lat'], '%.6f' % s['lng'],
+                            s['landmark'], s['operator'], s['installed'], s['source']])
+        features = [{
+            'type': 'Feature',
+            'geometry': {'type': 'Point', 'coordinates': [s['lng'], s['lat']]},
+            'properties': {k: s[k] for k in ('route', 'route_name', 'no', 'landmark', 'operator',
+                                             'installed', 'source', 'color')},
+        } for s in mine]
+        with open(os.path.join(out, 'signs-%s.geojson' % code), 'w', encoding='utf-8') as f:
+            json.dump({'type': 'FeatureCollection', 'license': lic, 'features': features}, f,
+                      ensure_ascii=False, separators=(',', ':'))
+            f.write('\n')
     built = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page(signs, built))

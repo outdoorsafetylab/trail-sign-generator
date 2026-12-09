@@ -39,7 +39,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_spares_count_once_and_landmark_comes_from_any_row(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, installed: 2024-10, data: a/AA100.csv}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, installed: 2024-10, license: CC0-1.0, data: a/AA100.csv}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,0,登山口,24.1,121.1\n甲線,1,,24.2,121.2\n')
         signs, errors = self.build()
@@ -50,7 +50,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_a_number_with_two_places_stops(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,0,,24.3,121.1\n')
         _, errors = self.build()
@@ -58,13 +58,13 @@ class SignsTableTest(unittest.TestCase):
 
     def test_a_sign_without_a_place_stops_unless_unplaced(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,1,,,\n')
         _, errors = self.build()
         self.assertEqual(errors, ['AA100：里程碼 1 沒有座標'])
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, unplaced: [1]}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, unplaced: [1]}
         ''')
         signs, errors = self.build()
         self.assertEqual(errors, [])
@@ -72,7 +72,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_an_unplaced_number_that_has_a_place_stops(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, unplaced: [0]}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, unplaced: [0]}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
         _, errors = self.build()
@@ -80,7 +80,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_positions_file_places_the_signs_and_names_its_source(self):
         self.routes('''
-            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, data: b/BB200.csv,
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: ODbL-1.0, data: b/BB200.csv,
                positions: b/BB200_positions.csv, source: OpenStreetMap}
         ''')
         # 牌面 CSV 自己的座標不算，以座標檔為準。
@@ -93,7 +93,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_positions_file_with_a_number_not_on_the_signs_stops(self):
         self.routes('''
-            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, data: b/BB200.csv,
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: CC0-1.0, data: b/BB200.csv,
                positions: b/BB200_positions.csv}
         ''')
         self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n')
@@ -103,10 +103,10 @@ class SignsTableTest(unittest.TestCase):
 
     def test_a_repeated_route_stops(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv}
-            - {code: AA100, name: 甲線二, color: '#ffff00', operator: 丙協會, data: a/AA100.csv}
-            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, data: a/AA100.csv}
-            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 戊協會, data: a/AA100.csv}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: AA100, name: 甲線二, color: '#ffff00', operator: 丙協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 戊協會, license: CC0-1.0, data: a/AA100.csv}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
         _, errors = self.build()
@@ -114,27 +114,72 @@ class SignsTableTest(unittest.TestCase):
 
     def test_missing_fields_and_files_stop(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', data: a/AA100.csv}
-            - {code: CC300, name: 丙線, color: '#ffff00', operator: 丙協會, data: c/none.csv}
+            - {code: AA100, name: 甲線, color: '#ffff00', license: CC0-1.0, data: a/AA100.csv}
+            - {code: CC300, name: 丙線, color: '#ffff00', operator: 丙協會, license: CC0-1.0, data: c/none.csv}
         ''')
         _, errors = self.build()
         self.assertEqual(errors, ['routes.yaml 第 1 筆少了 operator', 'CC300：找不到 c/none.csv'])
 
+    def test_a_licence_other_than_the_two_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC-BY-4.0, data: a/AA100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, ['AA100：授權 CC-BY-4.0 不是 CC0-1.0 或 ODbL-1.0'])
+        self.assertEqual(signs, [])
+
+    def test_openstreetmap_positions_cannot_be_cc0(self):
+        self.routes('''
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: CC0-1.0, data: b/BB200.csv,
+               positions: b/BB200_positions.csv, source: OpenStreetMap}
+        ''')
+        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n')
+        self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,23.1,121.1\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, ['BB200：座標取自 OpenStreetMap，授權只能是 ODbL-1.0'])
+        self.assertEqual(signs, [])
+
+    def test_write_puts_each_licence_in_its_own_files(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: ODbL-1.0, data: b/BB200.csv,
+               positions: b/BB200_positions.csv, source: OpenStreetMap}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        self.put('b/BB200.csv', '里程,地標名稱\n0,岔路\n1,\n')
+        self.put('b/BB200_positions.csv', '里程,緯度,經度\n0,23.1,121.1\n1,23.2,121.2\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        out = os.path.join(self.root, 'dist')
+        signs_table.write(signs, out)
+        for code, routes in (('cc0', ['AA100']), ('odbl', ['BB200', 'BB200'])):
+            with open(os.path.join(out, 'signs-%s.csv' % code), encoding='utf-8') as f:
+                self.assertEqual([r['路線代碼'] for r in csv.DictReader(f)], routes)
+            with open(os.path.join(out, 'signs-%s.geojson' % code), encoding='utf-8') as f:
+                g = json.load(f)
+            self.assertEqual([x['properties']['route'] for x in g['features']], routes)
+        with open(os.path.join(out, 'index.html'), encoding='utf-8') as f:
+            index = f.read()
+        self.assertIn('CC0 1.0 路線 1 支', index)
+        self.assertIn('ODbL 1.0 路線 2 支', index)
+
     def test_write_gives_csv_rows_and_geojson_points(self):
         self.routes('''
-            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, data: d/x.csv}
+            - {code: '', name: 無代碼山徑, color: '#ffff00', operator: 丁協會, license: CC0-1.0, data: d/x.csv}
         ''')
         self.put('d/x.csv', HEADER + '無代碼山徑,3,山頂,24.123456789,121.5\n')
         signs, errors = self.build()
         self.assertEqual(errors, [])
         out = os.path.join(self.root, 'dist')
         signs_table.write(signs, out)
-        with open(os.path.join(out, 'signs.csv'), encoding='utf-8') as f:
+        with open(os.path.join(out, 'signs-cc0.csv'), encoding='utf-8') as f:
             rows = list(csv.reader(f))
         self.assertEqual(rows, [signs_table.CSV_HEADER,
                                 ['', '無代碼山徑', '3', '24.123457', '121.500000', '山頂', '丁協會', '', '丁協會']])
-        with open(os.path.join(out, 'signs.geojson'), encoding='utf-8') as f:
+        with open(os.path.join(out, 'signs-cc0.geojson'), encoding='utf-8') as f:
             g = json.load(f)
+        self.assertEqual(g['license'], 'CC0-1.0')
         self.assertEqual(g['features'][0]['geometry'], {'type': 'Point', 'coordinates': [121.5, 24.123457]})
         self.assertEqual(g['features'][0]['properties']['route_name'], '無代碼山徑')
 

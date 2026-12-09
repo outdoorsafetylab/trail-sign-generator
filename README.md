@@ -8,13 +8,13 @@
 
 ## 路標總表
 
-已經掛上去的路標，由 `routes.yaml` 列出的路線產生一份總表，一支路標一筆，含路線代碼、里程碼、座標、地標與施作單位。每次合併到 master 由 CI 產生，發佈在 <https://outdoorsafetylab.github.io/trail-sign-generator/>，有 CSV 與 GeoJSON 兩種格式。本機產生：
+已經掛上去的路標，由 `routes.yaml` 列出的路線產生一份總表，一支路標一筆，含路線代碼、里程碼、座標、地標與施作單位。每次合併到 master 由 CI 產生，發佈在 <https://outdoorsafetylab.github.io/trail-sign-generator/>，有 CSV 與 GeoJSON 兩種格式，依授權分成 CC0 與 ODbL 兩份。本機產生：
 
 ```bash
 $ make signs
 ```
 
-路標資料以 ODbL 釋出，見 [DATA-LICENSE.md](DATA-LICENSE.md)。其他協會要加入自己施作的路線，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+每條路線的授權是 CC0 或 ODbL，見 [DATA-LICENSE.md](DATA-LICENSE.md)。其他協會要加入自己施作的路線，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 源起
 

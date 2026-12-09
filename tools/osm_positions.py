@@ -4,7 +4,7 @@
 給牌面 CSV 沒有座標、原始航跡也找不回來的路線用：這些路標施工後有人照牌子
 標上 OpenStreetMap 的里程樁（highway=milestone），就從那裡回溯。輸出的座標
 檔來自 OpenStreetMap，依 ODbL 釋出，routes.yaml 裡這條路線要寫
-source: OpenStreetMap。
+source: OpenStreetMap、license: ODbL-1.0。
 
 只在要重新取座標時手動執行，總表不會呼叫它。需要 osmium，與 Geofabrik 的
 taiwan-latest.osm.pbf：

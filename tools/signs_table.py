@@ -192,7 +192,7 @@ h1{{font-size:1.5rem}} h2{{font-size:1.15rem;margin-top:1.6em}}
 table{{border-collapse:collapse;width:100%;font-size:.95rem}} .wrap{{overflow-x:auto}} th,td.c{{white-space:nowrap}}
 th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
-.dl{{margin:4px 0}} .dl b{{display:inline-block;min-width:10em;margin-right:12px}}
+.dl li{{margin:4px 0}} .dl b{{display:inline-block;min-width:10em;margin-right:12px}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
 small{{color:#495057}}
 </style>
@@ -229,8 +229,8 @@ def page(signs, built):
             routes.append(s)
         count[key] = count.get(key, 0) + 1
     e = html.escape
-    downloads = '\n'.join(
-        '<p class="dl"><b>%s 路線 %d 支</b><a href="signs-%s.csv" download>下載 CSV</a><a href="signs-%s.geojson" download>下載 GeoJSON</a></p>' % (
+    downloads = '<ul class="dl">\n%s\n</ul>' % '\n'.join(
+        '<li><b>%s 路線 %d 支</b><a href="signs-%s.csv" download>下載 CSV</a><a href="signs-%s.geojson" download>下載 GeoJSON</a></li>' % (
             name, sum(1 for s in signs if s['license'] == lic), code, code)
         for lic, (code, name, _) in LICENSES.items())
     rows = '\n'.join(

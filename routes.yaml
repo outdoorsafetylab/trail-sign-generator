@@ -7,7 +7,7 @@
 #   license   授權：CC0-1.0 或 ODbL-1.0。座標取自 OpenStreetMap 的路線只能是
 #             ODbL-1.0；找回原始航跡、換成自己的座標後可以改 CC0-1.0
 #   installed 施作日期，YYYY、YYYY-MM 或 YYYY-MM-DD。施作超過一天寫起訖，例如
-#             2021-11-19/2021-11-22。不知道就不寫
+#             2021-11-19~22，跨月寫 2021-11-29~12-02。不知道就不寫
 #   data      牌面 CSV，相對於 repo 根目錄
 #   positions 選填：另一份座標檔（欄位 里程、緯度、經度）。牌面 CSV 沒有座標時用
 #   source    選填：座標的來源，沒寫就是施作單位。取自 OpenStreetMap 的寫
@@ -22,49 +22,49 @@
   name: 東小南山線
   color: '#ffcc00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM150.csv
 - code: YM151
   name: 東小南鹿山支線
   color: '#ff66ff'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM151.csv
 - code: YM160
   name: 南玉山線
   color: '#ffff00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM160.csv
 - code: YM170
   name: 鹿山線
   color: '#00ff00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM170.csv
 - code: SM300
   name: 雪山西稜
   color: '#ffff00'
   operator: 中華民國山岳協會
-  installed: '2026-10-08/2026-10-13'
+  installed: '2026-10-08~13'
   license: CC0-1.0
   data: 雪山西稜/SM300.csv
 - code: SM301
   name: 中雪山支線
   color: '#f58635'
   operator: 中華民國山岳協會
-  installed: '2026-10-08/2026-10-13'
+  installed: '2026-10-08~13'
   license: CC0-1.0
   data: 雪山西稜/SM301.csv
 - code: SM302
   name: 火石山支線
   color: '#f58635'
   operator: 中華民國山岳協會
-  installed: '2026-10-08/2026-10-13'
+  installed: '2026-10-08~13'
   license: CC0-1.0
   data: 雪山西稜/SM302.csv
 # 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 old_operator=林務局東勢林區管理處
@@ -72,7 +72,7 @@
   name: 白姑大山
   color: '#ffff00'
   operator: 中華民國山岳協會
-  installed: '2021-11-19/2021-11-22'
+  installed: '2021-11-19~22'
   license: ODbL-1.0
   data: 白姑大山/SM400.csv
   positions: 白姑大山/SM400_positions.csv
@@ -83,7 +83,7 @@
   name: 能高安東軍
   color: '#ffff00'
   operator: 中華民國山岳協會
-  installed: '2022-11-08'
+  installed: '2022-11-03~08'
   license: ODbL-1.0
   data: 能高安東軍/milestone.csv
   positions: 能高安東軍/CM320_positions.csv
@@ -96,6 +96,7 @@
   name: 安東軍山支線
   color: '#ff9000'
   operator: 中華民國山岳協會
+  installed: '2022-11-03~08'
   license: ODbL-1.0
   data: 能高安東軍/milestone2.csv
   positions: 能高安東軍/CM323_positions.csv

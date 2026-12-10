@@ -230,6 +230,8 @@ class SignsTableTest(unittest.TestCase):
             index = f.read()
         self.assertIn('CC0 1.0 路線 1 支', index)
         self.assertIn('ODbL 1.0 路線 2 支', index)
+        # 地圖連結帶參數，打開地圖時路標圖層是開的。
+        self.assertIn('href="https://gpx.oslab.tw/?layers=signs"', index)
 
     def test_write_gives_csv_rows_and_geojson_points(self):
         self.routes('''

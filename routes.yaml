@@ -22,28 +22,28 @@
   name: 東小南山線
   color: '#ffcc00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM150.csv
 - code: YM151
   name: 東小南鹿山支線
   color: '#ff66ff'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM151.csv
 - code: YM160
   name: 南玉山線
   color: '#ffff00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM160.csv
 - code: YM170
   name: 鹿山線
   color: '#00ff00'
   operator: 中華民國山岳協會
-  installed: '2024-12-10'
+  installed: '2024-12-07~10'
   license: CC0-1.0
   data: 玉山後四峰/YM170.csv
 - code: SM300

@@ -210,8 +210,10 @@ small{{color:#495057}}
 </tbody>
 </table></div>
 <h2>授權</h2>
-<p><a href="{cc0}">CC0 1.0</a> 那份放棄所有權利，怎麼用都可以，不必標出處。</p>
-<p><a href="{odbl}">ODbL 1.0</a> 那份使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標取自 OpenStreetMap 的路線只能用這份，座標 © OpenStreetMap contributors。施作單位找回原始航跡、換成自己的座標後，這些路線會改成 CC0。</p>
+<ul>
+<li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
+<li><a href="{odbl}">ODbL 1.0</a>：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標取自 OpenStreetMap 的路線只能用這份，座標 © OpenStreetMap contributors。施作單位找回原始航跡、換成自己的座標後，這些路線會改成 CC0。</li>
+</ul>
 <h2>新增或更正路線</h2>
 <p>資料放在 <a href="{repo}">trail-sign-generator</a>，每條路線一份牌面 CSV。新增路線的方式見 <a href="{repo}/blob/master/CONTRIBUTING.md">投稿說明</a>。</p>
 <p><small>產生於 {built}</small></p>

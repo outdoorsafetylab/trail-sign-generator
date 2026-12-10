@@ -79,6 +79,23 @@ class SignsTableTest(unittest.TestCase):
         _, errors = self.build()
         self.assertEqual(errors, ['AA100：里程碼 0 已有座標，從 unplaced 拿掉'])
 
+    def test_a_number_not_installed_is_left_out(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, not_installed: [1]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,1,,,\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        self.assertEqual([s['no'] for s in signs], [0])
+
+    def test_a_number_not_installed_that_has_a_place_stops(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, not_installed: [0]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：里程碼 0 已有座標，從 not_installed 拿掉'])
+
     def test_positions_file_places_the_signs_and_names_its_source(self):
         self.routes('''
             - {code: BB200, name: 乙線, color: '#ff9000', operator: 乙協會, license: ODbL-1.0, data: b/BB200.csv,

@@ -17,7 +17,8 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 - 牌面 CSV 沒有「里程」欄、里程碼不是整數，或有地標、座標卻沒有里程碼
 - 座標不是有效的緯度、經度（不是數字、超出範圍，例如緯度與經度填反）
 - 同一個里程碼有兩組不同的座標
-- 牌面上的里程碼沒有座標，且沒有列在這條路線的 unplaced
+- 牌面上的里程碼沒有座標，且沒有列在這條路線的 unplaced 或 not_installed
+- 列在 unplaced 或 not_installed 的里程碼已有座標
 - 座標檔裡有牌面上沒有的里程碼
 
     python3 tools/signs_table.py [輸出目錄，預設 dist]
@@ -130,15 +131,17 @@ def route_signs(root, route, errors):
                 errors.append('%s：座標檔裡里程碼 %d 出現兩次' % (label, no))
             place[no] = here
     unplaced = set(route.get('unplaced', []))
-    missing = sorted(numbers - set(place) - unplaced)
+    not_installed = set(route.get('not_installed', []))
+    missing = sorted(numbers - set(place) - unplaced - not_installed)
     if missing:
         errors.append('%s：里程碼 %s 沒有座標' % (label, ','.join(map(str, missing))))
     extra = sorted(set(place) - numbers)
     if extra:
         errors.append('%s：座標檔的里程碼 %s 不在牌面上' % (label, ','.join(map(str, extra))))
-    stale = sorted(unplaced & set(place))
-    if stale:
-        errors.append('%s：里程碼 %s 已有座標，從 unplaced 拿掉' % (label, ','.join(map(str, stale))))
+    for key, listed in (('unplaced', unplaced), ('not_installed', not_installed)):
+        stale = sorted(listed & set(place))
+        if stale:
+            errors.append('%s：里程碼 %s 已有座標，從 %s 拿掉' % (label, ','.join(map(str, stale)), key))
     signs = []
     for no in sorted(place):
         lat, lng = place[no]

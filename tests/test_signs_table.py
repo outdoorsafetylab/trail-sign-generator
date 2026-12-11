@@ -104,7 +104,7 @@ class SignsTableTest(unittest.TestCase):
         self.assertIn('<div>OpenStreetMap 上沒有：1 水源、4</div>', cell)
         self.assertIn('<div>沒有施作：2–3</div>', cell)
         page = signs_table.page(signs, 'now', held)
-        self.assertIn('<th>沒有座標</th>', page)
+        self.assertIn('<th>缺少座標</th>', page)
         self.assertIn(cell, page)
         self.assertEqual(signs_table.held_cell([]), '')
 

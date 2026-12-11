@@ -214,12 +214,12 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 {downloads}
 <h2>路線</h2>
 <div class="wrap"><table>
-<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>沒有座標</th><th>座標來源</th><th>授權</th></tr></thead>
+<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>缺少座標</th><th>座標來源</th><th>授權</th></tr></thead>
 <tbody>
 {rows}
 </tbody>
 </table></div>
-<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。「沒有座標」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛。</small></p>
+<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。「缺少座標」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛。</small></p>
 <h2>授權</h2>
 <ul>
 <li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
@@ -234,7 +234,7 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 
 
 def held_cell(held):
-    """一條路線「沒有座標」那一格：支數，點開依狀況列出里程碼。同樣狀況、都沒有地標的
+    """一條路線「缺少座標」那一格：支數，點開依狀況列出里程碼。同樣狀況、都沒有地標的
     連號併成一段，例如 418–432。"""
     if not held:
         return ''

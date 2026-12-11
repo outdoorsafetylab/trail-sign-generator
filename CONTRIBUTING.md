@@ -29,7 +29,7 @@ make signs
 - 授權不是 CC0-1.0 或 ODbL-1.0；座標取自 OpenStreetMap 的路線選了 CC0
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標。確定還沒有座標的路標，列在這條路線的 `unplaced`；印了但沒有掛的，列在 `not_installed`
-- 座標檔裡有牌面上沒有的里程碼。確定是 OpenStreetMap 多標的，列在這條路線的 `not_on_sign`
+- 座標檔裡有牌面上沒有的里程碼。確定牌面上沒有、只是 OpenStreetMap 上有的，列在這條路線的 `not_on_sign`
 
 ## 怎麼送
 

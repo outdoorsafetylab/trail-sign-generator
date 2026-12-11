@@ -8,7 +8,7 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 路線清單在 routes.yaml。每條路線讀它的牌面 CSV：里程碼取「里程」欄，地標取
 「地標名稱」，座標取「緯度(DD)」或「緯度」、「經度(DD)」或「經度」；有另給
 座標檔的路線，座標改從座標檔取。為了排滿版面多印的備品列，同一個里程碼只算
-一支。
+一支。列在 unplaced 或 not_installed 的路標不進下載檔，說明頁另列一表。
 
 下列情形不產生總表、列出原因後結束，交給 CI 擋下：
 - 路線代碼重複；沒有代碼的路線，名稱重複
@@ -76,8 +76,9 @@ def coordinate(lat, lng):
     return round(lat, 6), round(lng, 6)
 
 
-def route_signs(root, route, errors):
-    """一條路線的路標，依里程碼排序。錯誤加進 errors。"""
+def route_signs(root, route, errors, held=None):
+    """一條路線的路標，依里程碼排序。錯誤加進 errors；列在 unplaced 或
+    not_installed、因此沒有座標的路標加進 held。"""
     label = route['code'] or route['name']
     data = os.path.join(root, route['data'])
     if not os.path.exists(data):
@@ -142,6 +143,12 @@ def route_signs(root, route, errors):
         stale = sorted(listed & set(place))
         if stale:
             errors.append('%s：里程碼 %s 已有座標，從 %s 拿掉' % (label, ','.join(map(str, stale)), key))
+    if held is not None:
+        for no in sorted(numbers & (unplaced | not_installed)):
+            held.append({
+                'route': route['code'], 'route_name': route['name'], 'no': no,
+                'landmark': landmark.get(no, ''), 'installed': no not in not_installed,
+            })
     signs = []
     for no in sorted(place):
         lat, lng = place[no]
@@ -155,8 +162,8 @@ def route_signs(root, route, errors):
     return signs
 
 
-def build(root):
-    """回傳 (路標清單, 錯誤清單)。"""
+def build(root, held=None):
+    """回傳 (路標清單, 錯誤清單)。held 是串列時，沒有座標的路標加進去。"""
     with open(os.path.join(root, 'routes.yaml'), encoding='utf-8') as f:
         routes = yaml.safe_load(f) or []
     errors, signs, seen = [], [], set()
@@ -176,7 +183,7 @@ def build(root):
         if route.get('source') == 'OpenStreetMap' and route['license'] != 'ODbL-1.0':
             errors.append('%s：座標取自 OpenStreetMap，授權只能是 ODbL-1.0' % key)
             continue
-        signs.extend(route_signs(root, route, errors))
+        signs.extend(route_signs(root, route, errors, held))
     return signs, errors
 
 
@@ -208,6 +215,7 @@ small{{color:#495057}}
 {rows}
 </tbody>
 </table></div>
+{held}
 <h2>授權</h2>
 <ul>
 <li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
@@ -221,8 +229,38 @@ small{{color:#495057}}
 """
 
 
-def page(signs, built):
-    """說明頁：兩份總表的下載連結、每條路線一列、授權說明。"""
+HELD = """<h2>還沒有座標的路標</h2>
+<p>牌面上有、但不在下載檔裡的路標。座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁；「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛。</p>
+<div class="wrap"><table>
+<thead><tr><th>路線代碼</th><th>路線名稱</th><th>里程碼</th><th>地標</th><th>狀況</th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table></div>"""
+
+
+def held_rows(held):
+    """沒有座標的路標，一段連號一列：同一條路線、同樣狀況、都沒有地標的連號併成 418–432。"""
+    runs = []
+    for h in held:
+        last = runs[-1] if runs else None
+        if (last and not h['landmark'] and not last['landmark'] and last['route'] == h['route']
+                and last['route_name'] == h['route_name'] and last['installed'] == h['installed']
+                and last['to'] + 1 == h['no']):
+            last['to'] = h['no']
+        else:
+            runs.append(dict(h, to=h['no']))
+    e = html.escape
+    return '\n'.join(
+        '<tr><td class="c">%s</td><td>%s</td><td class="c">%s</td><td>%s</td><td class="c">%s</td></tr>' % (
+            e(r['route']), e(r['route_name']),
+            r['no'] if r['to'] == r['no'] else '%d–%d' % (r['no'], r['to']),
+            e(r['landmark']), 'OpenStreetMap 上沒有' if r['installed'] else '沒有施作')
+        for r in runs)
+
+
+def page(signs, built, held=()):
+    """說明頁：兩份總表的下載連結、每條路線一列、還沒有座標的路標、授權說明。"""
     routes, count = [], {}
     for s in signs:
         key = (s['route'], s['route_name'])
@@ -240,11 +278,11 @@ def page(signs, built):
             e(s['route']), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
             count[(s['route'], s['route_name'])], e(s['source']), e(LICENSES[s['license']][1]))
         for s in routes)
-    return PAGE.format(downloads=downloads, rows=rows,
+    return PAGE.format(downloads=downloads, rows=rows, held=HELD.format(rows=held_rows(held)) if held else '',
                        cc0=LICENSES['CC0-1.0'][2], odbl=LICENSES['ODbL-1.0'][2], repo=REPO, built=built)
 
 
-def write(signs, out):
+def write(signs, out, held=()):
     """每種授權寫一份 CSV 與 GeoJSON，沒有路線的授權也寫一份空的，網址才固定。"""
     os.makedirs(out, exist_ok=True)
     for lic, (code, _, _) in LICENSES.items():
@@ -267,16 +305,17 @@ def write(signs, out):
             f.write('\n')
     built = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(page(signs, built))
+        f.write(page(signs, built, held))
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist')
-    signs, errors = build(ROOT)
+    held = []
+    signs, errors = build(ROOT, held)
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         sys.exit(1)
-    write(signs, out)
+    write(signs, out, held)
     print('%d 支路標 -> %s' % (len(signs), out))
 
 

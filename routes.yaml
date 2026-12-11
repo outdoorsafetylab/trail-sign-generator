@@ -18,55 +18,80 @@
 #
 # 同一個路線代碼只能出現一次；沒有代碼的路線，名稱只能出現一次。
 
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=東|鹿東|南鹿東'
 - code: YM150
   name: 東小南山線
   color: '#ffcc00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 玉山後四峰/YM150.csv
+  positions: 玉山後四峰/YM150_positions.csv
+  source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=支'
+# OpenStreetMap 上沒有 0 號的里程樁。
 - code: YM151
   name: 東小南鹿山支線
   color: '#ff66ff'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 玉山後四峰/YM151.csv
+  positions: 玉山後四峰/YM151_positions.csv
+  source: OpenStreetMap
+  unplaced: [0]
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=南|南鹿東'
 - code: YM160
   name: 南玉山線
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 玉山後四峰/YM160.csv
+  positions: 玉山後四峰/YM160_positions.csv
+  source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=鹿|鹿東|南鹿東'
 - code: YM170
   name: 鹿山線
   color: '#00ff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 玉山後四峰/YM170.csv
+  positions: 玉山後四峰/YM170_positions.csv
+  source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 network=雪山西稜
+# OpenStreetMap 另有 356、378、493 三支里程樁，牌面上沒有，座標檔不收。
 - code: SM300
   name: 雪山西稜
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 雪山西稜/SM300.csv
+  positions: 雪山西稜/SM300_positions.csv
+  source: OpenStreetMap
+  unplaced: [0, 31, 47, 123, 161, 170, 188, 235, 260, 265, 270, 275, 280, 483]
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=中雪山
 - code: SM301
   name: 中雪山支線
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 雪山西稜/SM301.csv
+  positions: 雪山西稜/SM301_positions.csv
+  source: OpenStreetMap
+# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 network=火石山支線
 - code: SM302
   name: 火石山支線
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: CC0-1.0
+  license: ODbL-1.0
   data: 雪山西稜/SM302.csv
+  positions: 雪山西稜/SM302_positions.csv
+  source: OpenStreetMap
 # 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 old_operator=林務局東勢林區管理處
 - code: SM400
   name: 白姑大山

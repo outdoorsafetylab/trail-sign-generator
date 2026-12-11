@@ -88,6 +88,32 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual([s['no'] for s in signs], [0])
 
+    def test_signs_without_a_place_are_held_and_listed_on_the_page(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, unplaced: [1, 4], not_installed: [2, 3]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,1,水源,,\n甲線,2,,,\n甲線,3,,,\n甲線,4,,,\n甲線,5,,24.2,121.2\n')
+        held = []
+        signs, errors = signs_table.build(self.root, held)
+        self.assertEqual(errors, [])
+        self.assertEqual([s['no'] for s in signs], [0, 5])
+        self.assertEqual([(h['no'], h['landmark'], h['installed']) for h in held],
+                         [(1, '水源', True), (2, '', False), (3, '', False), (4, '', True)])
+        rows = signs_table.held_rows(held).split('\n')
+        self.assertEqual(len(rows), 3)
+        self.assertIn('<td class="c">1</td><td>水源</td><td class="c">OpenStreetMap 上沒有</td>', rows[0])
+        self.assertIn('<td class="c">2–3</td><td></td><td class="c">沒有施作</td>', rows[1])
+        self.assertIn('<td class="c">4</td><td></td><td class="c">OpenStreetMap 上沒有</td>', rows[2])
+        page = signs_table.page(signs, 'now', held)
+        self.assertIn('還沒有座標的路標', page)
+        self.assertNotIn('還沒有座標的路標', signs_table.page(signs, 'now'))
+
+    def test_a_landmark_keeps_its_own_row_in_a_run(self):
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': l, 'installed': True}
+                for n, l in ((1, ''), (2, '營地'), (3, ''), (4, ''))]
+        rows = signs_table.held_rows(held).split('\n')
+        self.assertEqual([r.split('<td class="c">')[2].split('<')[0] for r in rows], ['1', '2', '3–4'])
+
     def test_a_number_not_installed_that_has_a_place_stops(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, not_installed: [0]}
@@ -266,6 +292,18 @@ class OsmPositionsTest(unittest.TestCase):
         place, errors = osm_positions.places(found, {'network': '甲'})
         self.assertEqual(place, {10: (24.1, 121.1), 11: (24.3, 121.3)})
         self.assertEqual(errors, ['里程碼 10 有兩個里程樁：24.100000,121.100000 與 24.200000,121.200000'])
+
+    def test_name_prefix_picks_one_route_out_of_shared_tags(self):
+        found = [
+            {'source': '甲', 'name': '南0.9k', 'distance': '0.9', 'lat': 24.1, 'lng': 121.1},
+            {'source': '甲', 'name': '南鹿東0.1k', 'distance': '0.1', 'lat': 24.2, 'lng': 121.2},
+            {'source': '甲', 'name': '鹿東0.2k', 'distance': '0.2', 'lat': 24.3, 'lng': 121.3},
+            {'source': '甲', 'name': '鹿0.3k', 'distance': '0.3', 'lat': 24.4, 'lng': 121.4},
+            {'source': '乙', 'name': '南0.5k', 'distance': '0.5', 'lat': 24.5, 'lng': 121.5},
+        ]
+        place, errors = osm_positions.places(found, {'source': '甲', 'name_prefix': '南|南鹿東'})
+        self.assertEqual(errors, [])
+        self.assertEqual(place, {9: (24.1, 121.1), 1: (24.2, 121.2)})
 
 
 if __name__ == '__main__':

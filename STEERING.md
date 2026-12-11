@@ -6,7 +6,7 @@ This document is the single source of truth for the project’s purpose, archite
 
 ## 1. Purpose and scope
 
-**What:** Batch generator for Taiwan’s [systematized reflective trail signs](http://taiwanmt.nchu.edu.tw/download/C2-2%E5%BC%B5%E5%9C%8B%E9%9B%84.pdf). Takes CSV data and SVG templates, produces per-sign SVGs, lays them in a grid, and outputs merged PDFs (RGB and CMYK).
+**What:** Batch generator for Taiwan’s [systematized reflective trail signs](https://www.tytaaa.org.tw/page/20). Takes CSV data and SVG templates, produces per-sign SVGs, lays them in a grid, and outputs merged PDFs (RGB and CMYK).
 
 **Who:** Maintainers and contributors (e.g. 中華民國山岳協會, trail admins). Output is sent to vendors (e.g. 科邁銘板) for production; production tooling rights are via 桃園市山岳協會.
 

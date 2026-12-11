@@ -9,7 +9,7 @@
 
 一條路線的牌面 CSV、座標檔與它在總表裡的資料，都依那條路線的授權。
 
-**座標取自 OpenStreetMap 的路線只能是 ODbL**：`routes.yaml` 裡寫 `source: OpenStreetMap` 的路線，座標 © OpenStreetMap contributors，依 ODbL 使用，不能改成 CC0。施作單位找回原始航跡、換成自己的座標後，可以改成 CC0。
+**座標取自 OpenStreetMap 的路線只能是 ODbL**：`routes.yaml` 裡寫 `source: OpenStreetMap` 的路線，座標 © OpenStreetMap contributors，依 ODbL 使用，不能改成 CC0。
 
 ODbL 那份標出處的寫法，例如「系統化路標總表，trail-sign-generator 貢獻者；部分座標 © OpenStreetMap contributors」。
 

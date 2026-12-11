@@ -14,7 +14,7 @@
    - `里程`：里程碼，整數。為了排滿版面多印的備品列可以重複，總表只算一支。
    - `地標名稱`：選填。
    - `緯度`、`經度`，或 `緯度(DD)`、`經度(DD)`：十進位度數。
-2. **座標檔**：牌面 CSV 沒有座標時才需要，欄位是 `里程`、`緯度`、`經度`。原始航跡找不回來、只能從 OpenStreetMap 的里程樁回溯時，可以用 `tools/osm_positions.py` 產生，`source` 寫 `OpenStreetMap`，授權選 ODbL。之後找回原始航跡，換成自己的座標檔、拿掉 `source`，就可以改成 CC0。
+2. **座標檔**：欄位是 `里程`、`緯度`、`經度`，有它就不用牌面 CSV 的座標。牌面 CSV 的座標是規劃位置，施作後依實際位置標在 OpenStreetMap 上的里程樁才是牌子掛的地方，所以座標檔用 `tools/osm_positions.py` 從 OpenStreetMap 產生，`source` 寫 `OpenStreetMap`，授權選 ODbL。OpenStreetMap 上還沒有的里程碼列在 `unplaced`。
 3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、授權、牌面 CSV 的路徑，各欄說明在檔案開頭。施作日期知道就寫。
 
 送出前在本機跑：
@@ -29,7 +29,7 @@ make signs
 - 授權不是 CC0-1.0 或 ODbL-1.0；座標取自 OpenStreetMap 的路線選了 CC0
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標。確定還沒有座標的路標，列在這條路線的 `unplaced`；印了但沒有掛的，列在 `not_installed`
-- 座標檔裡有牌面上沒有的里程碼
+- 座標檔裡有牌面上沒有的里程碼。確定牌面上沒有、只是 OpenStreetMap 上有的，列在這條路線的 `not_on_sign`
 
 ## 怎麼送
 
@@ -38,4 +38,4 @@ make signs
 
 ## 更正
 
-發現號碼、位置或地標有誤，送 pull request 改對應的 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。
+發現號碼或地標有誤，送 pull request 改牌面 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。位置有誤，到 OpenStreetMap 修正那支里程樁，再用 `routes.yaml` 該路線註解裡的指令重產座標檔。

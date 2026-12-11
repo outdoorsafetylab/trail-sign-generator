@@ -44,13 +44,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pr=$(gh pr list --head osm-sync --state open --json number --jq '.[0].number')
-          if [ ! -s "$RUNNER_TEMP/report.md" ]; then
-            echo "沒有變化"
-            # 上次的 PR 提議的變動，OpenStreetMap 上已經改回來了：關掉，免得被合併。
+          # 只認這個 repo 自己的 osm-sync 分支開到 master 的 PR，不碰 fork 的同名分支。
+          pr=$(gh pr list --head osm-sync --base master --state open --json number,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')
+          if git diff --quiet; then
+            # 沒有要提交的變動：上次的 PR 提議的變動，OpenStreetMap 上已經改回來了，
+            # 關掉，免得被合併。
             if [ -n "$pr" ]; then
               gh pr close "$pr" --delete-branch --comment "OpenStreetMap 上的里程樁已經與 master 的座標檔一致，這張不用合併了。"
             fi
+            if [ -s "$RUNNER_TEMP/report.md" ]; then
+              # 只有錯誤（例如某條路線在 OpenStreetMap 上同號兩處）：讓這次排程失敗，
+              # 錯誤留在紀錄裡，修好 OpenStreetMap 前每週都會再失敗。
+              cat "$RUNNER_TEMP/report.md"
+              exit 1
+            fi
+            echo "沒有變化"
             exit 0
           fi
           {
@@ -58,12 +67,6 @@ jobs:
             echo
             cat "$RUNNER_TEMP/report.md"
           } > "$RUNNER_TEMP/body.md"
-          if git diff --quiet; then
-            # 只有錯誤、沒有檔案要改（例如某條路線在 OpenStreetMap 上同號兩處）：
-            # 讓這次排程失敗，錯誤留在紀錄裡，修好 OpenStreetMap 前每週都會再失敗。
-            cat "$RUNNER_TEMP/report.md"
-            exit 1
-          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C osm-sync

@@ -57,10 +57,10 @@ def write_positions(path, place):
             w.writerow([no, '%.6f' % lat, '%.6f' % lng])
 
 
-def drop_unplaced(text, index, numbers):
-    """routes.yaml 的文字裡，第 index 筆路線（從 0 算）的 unplaced 拿掉 numbers，整串空了
-    就刪掉那一行。只認單行的 [..] 寫法（後面可以有註解）；改不了或改完讀回來不對，
-    回傳 None，由人手動改。"""
+def drop_unplaced(text, index, listed, numbers):
+    """routes.yaml 的文字裡，第 index 筆路線（從 0 算）的 unplaced（讀出來是 listed）拿掉
+    numbers，整串空了就刪掉那一行。只認單行的 [..] 寫法（後面可以有註解）；改不了或
+    改完讀回來不對，回傳 None，由人手動改。"""
     lines = text.split('\n')
     starts = [i for i, line in enumerate(lines) if line.startswith('- ')]
     if index >= len(starts):
@@ -69,10 +69,6 @@ def drop_unplaced(text, index, numbers):
     for i in range(starts[index], end):
         m = re.match(r'^(\s+unplaced:\s*)\[([^\]]*)\](\s*#.*)?$', lines[i])
         if m:
-            try:
-                listed = [int(v) for v in m.group(2).split(',') if v.strip()]
-            except ValueError:
-                return None
             keep = [n for n in listed if n not in numbers]
             if keep:
                 lines[i] = '%s[%s]%s' % (m.group(1), ', '.join(map(str, keep)), m.group(3) or '')
@@ -132,12 +128,13 @@ def sync(root, found):
         moved = sorted(((metres(old[n], place[n]), n) for n in set(old) & set(place) if fmt(old[n]) != fmt(place[n])), reverse=True)
         added, gone = set(place) - set(old), set(old) - set(place)
         placed = set(route.get('unplaced') or []) & set(place)
-        if not (moved or added or gone):
+        # unplaced 還要改、或 same_as 保留了原座標，即使座標檔沒變也要列出來。
+        if not (moved or added or gone or placed or kept):
             continue
         write_positions(positions, place)
         lines = []
         if placed:
-            edited = drop_unplaced(text, index, placed)
+            edited = drop_unplaced(text, index, route.get('unplaced') or [], placed)
             if edited is None:
                 lines.append('- **unplaced 沒能自動改，請手動拿掉**：%s' % runs(placed))
                 placed = set()

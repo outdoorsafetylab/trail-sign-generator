@@ -153,6 +153,25 @@ class OsmSyncTest(unittest.TestCase):
         self.assertIn('- **unplaced 沒能自動改，請手動拿掉**：2', '\n'.join(osm_sync.sync(self.root, found)))
         self.assertEqual(self.read('routes.yaml'), before)
 
+    def test_same_as_kept_is_listed_even_when_nothing_else_moved(self):
+        found = [ms('甲', 0, 24.0, 121.0), ms('甲', 1, 24.001, 121.0), ms('甲', 1, 24.5, 121.5),
+                 ms('乙', 1, 24.1, 121.1)]
+        self.assertIn('- same_as 保留原座標：0（AA100 沒有更新）', '\n'.join(osm_sync.sync(self.root, found)))
+
+    def test_unplaced_is_rewritten_from_what_yaml_reads(self):
+        # YAML reads 010 as 8: the rewrite keeps what the table sees, not the digits.
+        self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced: [2, 010]\n'))
+        found = [ms('甲', n, 24.0 + n / 1000, 121.0) for n in range(3)] + [ms('乙', 1, 24.1, 121.1)]
+        osm_sync.sync(self.root, found)
+        self.assertIn('  unplaced: [8]\n', self.read('routes.yaml'))
+
+    def test_a_manual_unplaced_edit_is_asked_for_again_on_the_next_run(self):
+        self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced:\n    - 2\n    - 3\n'))
+        found = [ms('甲', n, 24.0 + n / 1000, 121.0) for n in range(3)] + [ms('乙', 1, 24.1, 121.1)]
+        osm_sync.sync(self.root, found)
+        # The positions file is up to date now, but 2 still waits in unplaced.
+        self.assertIn('- **unplaced 沒能自動改，請手動拿掉**：2', '\n'.join(osm_sync.sync(self.root, found)))
+
     def test_an_unplaced_list_it_cannot_edit_is_left_to_a_person(self):
         self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced:\n    - 2\n    - 3\n'))
         before = self.read('routes.yaml')

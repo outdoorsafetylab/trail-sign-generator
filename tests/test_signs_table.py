@@ -114,6 +114,11 @@ class SignsTableTest(unittest.TestCase):
         rows = signs_table.held_rows(held).split('\n')
         self.assertEqual([r.split('<td class="c">')[2].split('<')[0] for r in rows], ['1', '2', '3–4'])
 
+    def test_a_gap_in_the_numbers_starts_a_new_row(self):
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'installed': True} for n in (5, 7, 8)]
+        rows = signs_table.held_rows(held).split('\n')
+        self.assertEqual([r.split('<td class="c">')[2].split('<')[0] for r in rows], ['5', '7–8'])
+
     def test_a_number_not_installed_that_has_a_place_stops(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, not_installed: [0]}
@@ -304,6 +309,9 @@ class OsmPositionsTest(unittest.TestCase):
         place, errors = osm_positions.places(found, {'source': '甲', 'name_prefix': '南|南鹿東'})
         self.assertEqual(errors, [])
         self.assertEqual(place, {9: (24.1, 121.1), 1: (24.2, 121.2)})
+        # 鹿 is not 鹿東: the whole prefix has to match.
+        place, _ = osm_positions.places(found, {'source': '甲', 'name_prefix': '鹿'})
+        self.assertEqual(place, {3: (24.4, 121.4)})
 
 
 if __name__ == '__main__':

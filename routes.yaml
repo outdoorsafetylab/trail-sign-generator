@@ -5,11 +5,11 @@
 #   color     路線底色，地圖用
 #   operator  施作單位
 #   license   授權：CC0-1.0 或 ODbL-1.0。座標取自 OpenStreetMap 的路線只能是
-#             ODbL-1.0；找回原始航跡、換成自己的座標後可以改 CC0-1.0
+#             ODbL-1.0
 #   installed 施作日期，YYYY、YYYY-MM 或 YYYY-MM-DD。施作超過一天寫起訖，例如
 #             2021-11-19~22，跨月寫 2021-11-29~12-02。不知道就不寫
 #   data      牌面 CSV，相對於 repo 根目錄
-#   positions 選填：另一份座標檔（欄位 里程、緯度、經度）。牌面 CSV 沒有座標時用
+#   positions 選填：另一份座標檔（欄位 里程、緯度、經度）。有它就不用牌面 CSV 的座標
 #   source    選填：座標的來源，沒寫就是施作單位。取自 OpenStreetMap 的寫
 #             OpenStreetMap，總表會標明出處
 #   unplaced  選填：牌面上有、但還沒有座標的里程碼。這些路標不進總表；沒列在這裡

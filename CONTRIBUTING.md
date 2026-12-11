@@ -14,7 +14,7 @@
    - `里程`：里程碼，整數。為了排滿版面多印的備品列可以重複，總表只算一支。
    - `地標名稱`：選填。
    - `緯度`、`經度`，或 `緯度(DD)`、`經度(DD)`：十進位度數。
-2. **座標檔**：欄位是 `里程`、`緯度`、`經度`，有它就不用牌面 CSV 的座標。牌面 CSV 的座標是規劃位置，施作後依實際位置標在 OpenStreetMap 上的里程樁才是牌子掛的地方，所以座標檔用 `tools/osm_positions.py` 從 OpenStreetMap 產生，`source` 寫 `OpenStreetMap`，授權選 ODbL。OpenStreetMap 上還沒有的里程碼列在 `unplaced`。
+2. **座標檔**：欄位是 `里程`、`緯度`、`經度`，有它就不用牌面 CSV 的座標。牌面 CSV 的座標是規劃位置，施作後依實際位置標在 OpenStreetMap 上的里程樁才是牌子掛的地方，所以座標檔從 OpenStreetMap 產生：`osm` 寫挑出這條路線里程樁的標籤，用 `tools/osm_positions.py` 產生座標檔，`source` 寫 `OpenStreetMap`，授權選 ODbL。之後每週會自動照 `osm` 重產，有變化就開 PR。OpenStreetMap 上還沒有的里程碼列在 `unplaced`。
 3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、授權、牌面 CSV 的路徑，各欄說明在檔案開頭。施作日期知道就寫。
 
 送出前在本機跑：
@@ -38,4 +38,4 @@ make signs
 
 ## 更正
 
-發現號碼或地標有誤，送 pull request 改牌面 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。位置有誤，到 OpenStreetMap 修正那支里程樁，再用 `routes.yaml` 該路線註解裡的指令重產座標檔。
+發現號碼或地標有誤，送 pull request 改牌面 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。位置有誤，到 OpenStreetMap 修正那支里程樁；每週的排程會重產座標檔、開 PR，合併後總表就更新。急的話可以自己跑 `python3 tools/osm_sync.py TAIWAN_OSM_PBF`。

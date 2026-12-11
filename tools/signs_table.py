@@ -194,6 +194,9 @@ def build(root, held=None):
         if route.get('source') == 'OpenStreetMap' and route['license'] != 'ODbL-1.0':
             errors.append('%s：座標取自 OpenStreetMap，授權只能是 ODbL-1.0' % key)
             continue
+        if 'osm' in route and (route.get('source') != 'OpenStreetMap' or 'positions' not in route):
+            errors.append('%s：有 osm 欄位，要有 positions 與 source: OpenStreetMap' % key)
+            continue
         signs.extend(route_signs(root, route, errors, held))
     return signs, errors
 

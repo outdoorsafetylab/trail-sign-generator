@@ -1,0 +1,70 @@
+# 每週從 OpenStreetMap 重產座標檔（tools/osm_sync.py）。有變化就開一張 PR，
+# 本文列出哪幾支路標移動、新出現、不見了；已經有一張還沒合併的，就更新那一張。
+# 不自動合併：OpenStreetMap 誰都能改，由人看過差異再合併。
+#
+# osm-sync 分支只給這個排程用，每次都從 master 重新做、強制推上去：
+# 在那張 PR 上手動加的 commit 會被下一次排程蓋掉，要改就合併後另開 PR。
+# 用 GITHUB_TOKEN 開的 PR 不會觸發 signs.yml，所以這裡先跑同樣的測試。
+name: osm-sync
+
+on:
+  schedule:
+    # 每週一 02:00（台北）
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: osm-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update && sudo apt-get install -y osmium-tool
+      - run: pip install pyyaml
+      - name: 下載台灣的 OpenStreetMap 資料
+        run: curl -fsSL -o "$RUNNER_TEMP/taiwan.osm.pbf" https://download.geofabrik.de/asia/taiwan-latest.osm.pbf
+      - name: 重產座標檔
+        run: python3 tools/osm_sync.py "$RUNNER_TEMP/taiwan.osm.pbf" "$RUNNER_TEMP/report.md"
+      - run: python3 tests/test_signs_table.py
+      - run: python3 tests/test_osm_sync.py
+      - name: 有變化就開或更新 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/report.md" ]; then
+            echo "沒有變化"
+            exit 0
+          fi
+          {
+            echo "OpenStreetMap 上的里程樁有變動，座標檔照 \`routes.yaml\` 各路線的 \`osm\` 欄位重產。看過再合併；位置不對，請到 OpenStreetMap 修正，下次排程會再更新這張 PR。"
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/body.md"
+          if git diff --quiet; then
+            # 只有錯誤、沒有檔案要改（例如某條路線在 OpenStreetMap 上同號兩處）：
+            # 讓這次排程失敗，錯誤留在紀錄裡，修好 OpenStreetMap 前每週都會再失敗。
+            cat "$RUNNER_TEMP/report.md"
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C osm-sync
+          git add routes.yaml '*_positions.csv'
+          git commit -q -m "chore(signs): 從 OpenStreetMap 更新座標檔"
+          git push -f origin osm-sync
+          pr=$(gh pr list --head osm-sync --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base master --head osm-sync --title "chore(signs): 從 OpenStreetMap 更新座標檔" --body-file "$RUNNER_TEMP/body.md"
+          fi

@@ -18,9 +18,8 @@ name_prefix=開頭|開頭：name 去掉結尾的里程數字後，要等於其�
 （公里），沒有時取 name 去掉結尾的 K，乘以 10。同一個里程碼有兩個不同位置的
 里程樁時不寫檔，列出兩組座標，先到 OpenStreetMap 上修正。
 
-各路線用的標籤寫在 routes.yaml 那條路線上方的註解。收到路標位置不符的回報，
-或 OpenStreetMap 上這條路線的里程樁有人修改時重取。重取後用 git diff 看座標
-變了哪些，確認是 OpenStreetMap 上有人修正位置，再提交。
+新增路線時用它產生第一份座標檔；標籤寫進 routes.yaml 那條路線的 osm 欄位
+之後，每週由 tools/osm_sync.py 照那裡重產，有變化就開 PR。
 """
 import csv
 import json

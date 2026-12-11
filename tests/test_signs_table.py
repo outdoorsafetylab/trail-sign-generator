@@ -130,6 +130,18 @@ class SignsTableTest(unittest.TestCase):
         _, errors = self.build()
         self.assertEqual(errors, ['AA100：里程碼 1,9 不是座標檔多出、牌面上沒有的，從 not_on_sign 拿掉'])
 
+    def test_osm_tags_need_a_positions_file_from_osm(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, osm: {network: 甲}}
+            - {code: BB100, name: 乙線, color: '#ffff00', operator: 乙協會, license: ODbL-1.0, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 乙}}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        self.put('b/BB100.csv', HEADER + '乙線,0,,,\n')
+        self.put('b/BB100_positions.csv', '里程,緯度,經度\n0,24.1,121.1\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：有 osm 欄位，要有 positions 與 source: OpenStreetMap',
+                                  'BB100：有 osm 欄位，要有 positions 與 source: OpenStreetMap'])
+
     def test_a_landmark_keeps_its_own_entry_in_a_run(self):
         held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': l, 'status': 'unplaced'}
                 for n, l in ((1, ''), (2, '營地'), (3, ''), (4, ''))]

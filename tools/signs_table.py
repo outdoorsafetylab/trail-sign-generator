@@ -199,7 +199,7 @@ small{{color:#495057}}
 </head>
 <body>
 <h1>系統化路標總表</h1>
-<p>各協會在步道上施作的編碼路標，一支路標一筆，含路線代碼、里程碼、座標與地標。山域報案時報出牌上的路線代碼與里程碼，就能對到位置。這些是由<a href="https://www.tytaaa.org.tw/">桃園市山岳協會</a>發起的<a href="http://taiwanmt.nchu.edu.tw/download/C2-2%E5%BC%B5%E5%9C%8B%E9%9B%84.pdf">系統化反光路標</a>，牌面用 <a href="{repo}">trail-sign-generator</a> 產生，<a href="https://gpx.oslab.tw/?layers=signs">在地圖上看全部路線</a>。</p>
+<p>各協會在步道上施作的編碼路標，一支路標一筆，含路線代碼、里程碼、座標與地標。山域報案時報出牌上的路線代碼與里程碼，就能對到位置。這些是由<a href="https://www.tytaaa.org.tw/">桃園市山岳協會</a>發起的<a href="https://www.tytaaa.org.tw/page/20">系統化反光路標</a>，牌面用 <a href="{repo}">trail-sign-generator</a> 產生，<a href="https://gpx.oslab.tw/?layers=signs">在地圖上看全部路線</a>。</p>
 {downloads}
 <h2>路線</h2>
 <div class="wrap"><table>

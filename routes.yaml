@@ -15,6 +15,8 @@
 #   unplaced  選填：牌面上有、但還沒有座標的里程碼。這些路標不進總表；沒列在這裡
 #             又沒有座標，總表就不產生
 #   not_installed 選填：牌面上有、但沒有掛上去的里程碼，不進總表
+#   not_on_sign 選填：座標檔裡有、但牌面上沒有的里程碼，不進總表。沒列在這裡
+#             又不在牌面上，總表就不產生
 #
 # 同一個路線代碼只能出現一次；沒有代碼的路線，名稱只能出現一次。
 
@@ -61,7 +63,6 @@
   positions: 玉山後四峰/YM170_positions.csv
   source: OpenStreetMap
 # 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 network=雪山西稜
-# OpenStreetMap 另有 356、378、493 三支里程樁，牌面上沒有，座標檔不收。
 - code: SM300
   name: 雪山西稜
   color: '#ffff00'
@@ -72,6 +73,7 @@
   positions: 雪山西稜/SM300_positions.csv
   source: OpenStreetMap
   unplaced: [0, 31, 47, 123, 161, 170, 188, 235, 260, 265, 270, 275, 280, 483]
+  not_on_sign: [356, 378, 493]
 # 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=中雪山
 - code: SM301
   name: 中雪山支線

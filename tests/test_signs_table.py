@@ -97,24 +97,46 @@ class SignsTableTest(unittest.TestCase):
         signs, errors = signs_table.build(self.root, held)
         self.assertEqual(errors, [])
         self.assertEqual([s['no'] for s in signs], [0, 5])
-        self.assertEqual([(h['no'], h['landmark'], h['installed']) for h in held],
-                         [(1, '水源', True), (2, '', False), (3, '', False), (4, '', True)])
+        self.assertEqual([(h['no'], h['landmark'], h['status']) for h in held],
+                         [(1, '水源', 'unplaced'), (2, '', 'not_installed'), (3, '', 'not_installed'), (4, '', 'unplaced')])
         cell = signs_table.held_cell(held)
         self.assertTrue(cell.startswith('<details><summary>4</summary>'))
         self.assertIn('<div>OpenStreetMap 上沒有：1 水源、4</div>', cell)
         self.assertIn('<div>沒有施作：2–3</div>', cell)
         page = signs_table.page(signs, 'now', held)
-        self.assertIn('<th>缺少座標</th>', page)
+        self.assertIn('<th>待確認</th>', page)
         self.assertIn(cell, page)
         self.assertEqual(signs_table.held_cell([]), '')
 
+    def test_positions_not_on_the_sign_can_be_listed_and_are_held(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, positions: a/AA100_positions.csv, source: OpenStreetMap, not_on_sign: [7]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,,\n甲線,1,,,\n')
+        self.put('a/AA100_positions.csv', '里程,緯度,經度\n0,24.1,121.1\n1,24.2,121.2\n7,24.7,121.7\n')
+        held = []
+        signs, errors = signs_table.build(self.root, held)
+        self.assertEqual(errors, [])
+        self.assertEqual([s['no'] for s in signs], [0, 1])
+        self.assertEqual([(h['no'], h['status']) for h in held], [(7, 'not_on_sign')])
+        self.assertIn('<div>OpenStreetMap 多出、牌面上沒有：7</div>', signs_table.held_cell(held))
+
+    def test_not_on_sign_must_name_a_number_only_the_positions_have(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, positions: a/AA100_positions.csv, source: OpenStreetMap, not_on_sign: [1, 9]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,,\n甲線,1,,,\n')
+        self.put('a/AA100_positions.csv', '里程,緯度,經度\n0,24.1,121.1\n1,24.2,121.2\n')
+        _, errors = self.build()
+        self.assertEqual(errors, ['AA100：里程碼 1,9 不是座標檔多出、牌面上沒有的，從 not_on_sign 拿掉'])
+
     def test_a_landmark_keeps_its_own_entry_in_a_run(self):
-        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': l, 'installed': True}
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': l, 'status': 'unplaced'}
                 for n, l in ((1, ''), (2, '營地'), (3, ''), (4, ''))]
         self.assertIn('<div>OpenStreetMap 上沒有：1、2 營地、3–4</div>', signs_table.held_cell(held))
 
     def test_a_gap_in_the_numbers_starts_a_new_entry(self):
-        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'installed': True} for n in (5, 7, 8)]
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'status': 'unplaced'} for n in (5, 7, 8)]
         self.assertIn('<div>OpenStreetMap 上沒有：5、7–8</div>', signs_table.held_cell(held))
 
     def test_a_route_with_no_place_yet_still_has_a_row(self):
@@ -323,6 +345,11 @@ class OsmPositionsTest(unittest.TestCase):
         # 鹿 is not 鹿東: the whole prefix has to match.
         place, _ = osm_positions.places(found, {'source': '甲', 'name_prefix': '鹿'})
         self.assertEqual(place, {3: (24.4, 121.4)})
+
+    def test_a_milestone_without_distance_takes_its_number_from_the_name(self):
+        found = [{'source': '甲', 'name': '鹿東1.2k', 'lat': 24.1, 'lng': 121.1}]
+        place, errors = osm_positions.places(found, {'source': '甲', 'name_prefix': '鹿東'})
+        self.assertEqual((place, errors), ({12: (24.1, 121.1)}, []))
 
 
 if __name__ == '__main__':

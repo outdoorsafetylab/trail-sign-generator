@@ -29,7 +29,7 @@ make signs
 - 授權不是 CC0-1.0 或 ODbL-1.0；座標取自 OpenStreetMap 的路線選了 CC0
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標。確定還沒有座標的路標，列在這條路線的 `unplaced`；印了但沒有掛的，列在 `not_installed`
-- 座標檔裡有牌面上沒有的里程碼
+- 座標檔裡有牌面上沒有的里程碼。確定是 OpenStreetMap 多標的，列在這條路線的 `not_on_sign`
 
 ## 怎麼送
 
@@ -38,4 +38,4 @@ make signs
 
 ## 更正
 
-發現號碼、位置或地標有誤，送 pull request 改對應的 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。
+發現號碼或地標有誤，送 pull request 改牌面 CSV，或開 issue 說明哪條路線、哪個里程碼、哪裡錯。位置有誤，到 OpenStreetMap 修正那支里程樁，再用 `routes.yaml` 該路線註解裡的指令重產座標檔。

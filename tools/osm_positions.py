@@ -54,7 +54,8 @@ def milestones(pbf):
 
 def number(p):
     """里程樁代表的里程碼：公里數乘以 10。"""
-    for v in (p.get('distance'), re.sub(r'[kK]$', '', p.get('name', ''))):
+    tail = re.search(r'([\d.]+)[kK]?$', p.get('name', ''))
+    for v in (p.get('distance'), tail and tail.group(1)):
         try:
             return int(round(float(v) * 10))
         except (TypeError, ValueError):

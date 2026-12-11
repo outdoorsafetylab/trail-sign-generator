@@ -20,7 +20,7 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 - 同一個里程碼有兩組不同的座標
 - 牌面上的里程碼沒有座標，且沒有列在這條路線的 unplaced 或 not_installed
 - 列在 unplaced 或 not_installed 的里程碼已有座標
-- 座標檔裡有牌面上沒有的里程碼
+- 座標檔裡有牌面上沒有的里程碼，且沒有列在這條路線的 not_on_sign；列在 not_on_sign 的里程碼不是座標檔多出的
 
     python3 tools/signs_table.py [輸出目錄，預設 dist]
 """

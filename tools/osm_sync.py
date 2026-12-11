@@ -101,15 +101,22 @@ def sync(root, found):
     with open(path, encoding='utf-8') as f:
         text = f.read()
     routes = yaml.safe_load(text) or []
-    fresh, report = {}, []
+    # 先把每條路線的里程樁都挑出來，same_as 才不受路線在 routes.yaml 的先後影響。
+    picked = {}
+    for route in routes:
+        if 'osm' in route:
+            place, errors = osm_positions.places(found, route['osm'])
+            if not errors and not place:
+                errors = ['OpenStreetMap 上一支符合的里程樁都沒有']
+            picked[route['code'] or route['name']] = (place, errors)
+    fresh = {label: dict(place) for label, (place, errors) in picked.items() if not errors}
+    report = []
     for index, route in enumerate(routes):
         if 'osm' not in route:
             continue
         label = route['code'] or route['name']
         title = '### %s %s' % (route['code'], route['name']) if route['code'] else '### %s' % route['name']
-        place, errors = osm_positions.places(found, route['osm'])
-        if not errors and not place:
-            errors = ['OpenStreetMap 上一支符合的里程樁都沒有']
+        place, errors = picked[label]
         if errors:
             report += [title, ''] + ['- 沒有更新，挑里程樁時出錯：%s' % e for e in errors] + ['']
             continue
@@ -124,7 +131,6 @@ def sync(root, found):
                 # 那條路線這次沒更新：不知道它的位置變了沒，留著原本的座標。
                 place[no] = old[no]
                 kept.append('%d（%s 沒有更新）' % (no, other))
-        fresh[label] = place
         moved = sorted(((metres(old[n], place[n]), n) for n in set(old) & set(place) if fmt(old[n]) != fmt(place[n])), reverse=True)
         added, gone = set(place) - set(old), set(old) - set(place)
         placed = set(route.get('unplaced') or []) & set(place)

@@ -172,6 +172,15 @@ class OsmSyncTest(unittest.TestCase):
         # The positions file is up to date now, but 2 still waits in unplaced.
         self.assertIn('- **unplaced 沒能自動改，請手動拿掉**：2', '\n'.join(osm_sync.sync(self.root, found)))
 
+    def test_same_as_follows_a_source_listed_later(self):
+        text = self.read('routes.yaml')
+        aa, bb = text.split('- code: BB100')
+        self.put('routes.yaml', '- code: BB100' + bb + aa)
+        found = [ms('甲', 0, 24.0, 121.0), ms('甲', 1, 24.002, 121.0), ms('乙', 1, 24.1, 121.1)]
+        osm_sync.sync(self.root, found)
+        self.assertEqual(self.read('b/BB100_positions.csv'),
+                         '里程,緯度,經度\n0,24.002000,121.000000\n1,24.100000,121.100000\n')
+
     def test_an_unplaced_list_it_cannot_edit_is_left_to_a_person(self):
         self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced:\n    - 2\n    - 3\n'))
         before = self.read('routes.yaml')

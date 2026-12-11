@@ -47,11 +47,17 @@ jobs:
           # 只認這個 repo 自己的 osm-sync 分支開到 master 的 PR，不碰 fork 的同名分支。
           pr=$(gh pr list --head osm-sync --base master --state open --json number,isCrossRepository \
             --jq '[.[] | select(.isCrossRepository | not)][0].number // empty')
-          if git diff --quiet; then
-            # 沒有要提交的變動：上次的 PR 提議的變動，OpenStreetMap 上已經改回來了，
-            # 關掉，免得被合併。
+          # 同步程式只會改 routes.yaml 與各路線 positions 指的座標檔（含新建的）。
+          git add -A
+          if git diff --cached --quiet; then
+            # 沒有要提交的變動：上次的 PR 提議的變動，這次沒有再產生，關掉，免得被合併。
             if [ -n "$pr" ]; then
-              gh pr close "$pr" --delete-branch --comment "OpenStreetMap 上的里程樁已經與 master 的座標檔一致，這張不用合併了。"
+              if [ -s "$RUNNER_TEMP/report.md" ]; then
+                why="這次同步有路線出錯、沒有更新，其餘座標與 master 一致，詳見這次排程的執行紀錄。"
+              else
+                why="OpenStreetMap 上的里程樁已經與 master 的座標檔一致。"
+              fi
+              gh pr close "$pr" --delete-branch --comment "${why}這張不用合併了。"
             fi
             if [ -s "$RUNNER_TEMP/report.md" ]; then
               # 只有錯誤（例如某條路線在 OpenStreetMap 上同號兩處）：讓這次排程失敗，
@@ -70,8 +76,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C osm-sync
-          # 同步程式只會改 routes.yaml 與各路線 positions 指的座標檔。
-          git add -A
           git commit -q -m "chore(signs): 從 OpenStreetMap 更新座標檔"
           git push -f origin osm-sync
           if [ -n "$pr" ]; then

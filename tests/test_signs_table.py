@@ -99,25 +99,36 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual([s['no'] for s in signs], [0, 5])
         self.assertEqual([(h['no'], h['landmark'], h['installed']) for h in held],
                          [(1, '水源', True), (2, '', False), (3, '', False), (4, '', True)])
-        rows = signs_table.held_rows(held).split('\n')
-        self.assertEqual(len(rows), 3)
-        self.assertIn('<td class="c">1</td><td>水源</td><td class="c">OpenStreetMap 上沒有</td>', rows[0])
-        self.assertIn('<td class="c">2–3</td><td></td><td class="c">沒有施作</td>', rows[1])
-        self.assertIn('<td class="c">4</td><td></td><td class="c">OpenStreetMap 上沒有</td>', rows[2])
+        cell = signs_table.held_cell(held)
+        self.assertTrue(cell.startswith('<details><summary>4</summary>'))
+        self.assertIn('<div>OpenStreetMap 上沒有：1 水源、4</div>', cell)
+        self.assertIn('<div>沒有施作：2–3</div>', cell)
         page = signs_table.page(signs, 'now', held)
-        self.assertIn('還沒有座標的路標', page)
-        self.assertNotIn('還沒有座標的路標', signs_table.page(signs, 'now'))
+        self.assertIn('<th>沒有座標</th>', page)
+        self.assertIn(cell, page)
+        self.assertEqual(signs_table.held_cell([]), '')
 
-    def test_a_landmark_keeps_its_own_row_in_a_run(self):
+    def test_a_landmark_keeps_its_own_entry_in_a_run(self):
         held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': l, 'installed': True}
                 for n, l in ((1, ''), (2, '營地'), (3, ''), (4, ''))]
-        rows = signs_table.held_rows(held).split('\n')
-        self.assertEqual([r.split('<td class="c">')[2].split('<')[0] for r in rows], ['1', '2', '3–4'])
+        self.assertIn('<div>OpenStreetMap 上沒有：1、2 營地、3–4</div>', signs_table.held_cell(held))
 
-    def test_a_gap_in_the_numbers_starts_a_new_row(self):
+    def test_a_gap_in_the_numbers_starts_a_new_entry(self):
         held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'installed': True} for n in (5, 7, 8)]
-        rows = signs_table.held_rows(held).split('\n')
-        self.assertEqual([r.split('<td class="c">')[2].split('<')[0] for r in rows], ['5', '7–8'])
+        self.assertIn('<div>OpenStreetMap 上沒有：5、7–8</div>', signs_table.held_cell(held))
+
+    def test_a_route_with_no_place_yet_still_has_a_row(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: BB100, name: 乙線, color: '#ff0000', operator: 乙協會, license: CC0-1.0, data: b/BB100.csv, unplaced: [0]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        self.put('b/BB100.csv', HEADER + '乙線,0,,,\n')
+        held = []
+        signs, errors = signs_table.build(self.root, held)
+        self.assertEqual(errors, [])
+        page = signs_table.page(signs, 'now', held)
+        self.assertIn('乙線</td><td>乙協會</td><td class="c"></td><td class="n">0</td>', page)
 
     def test_a_number_not_installed_that_has_a_place_stops(self):
         self.routes('''

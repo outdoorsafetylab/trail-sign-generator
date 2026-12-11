@@ -8,7 +8,8 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 路線清單在 routes.yaml。每條路線讀它的牌面 CSV：里程碼取「里程」欄，地標取
 「地標名稱」，座標取「緯度(DD)」或「緯度」、「經度(DD)」或「經度」；有另給
 座標檔的路線，座標改從座標檔取。為了排滿版面多印的備品列，同一個里程碼只算
-一支。列在 unplaced 或 not_installed 的路標不進下載檔，說明頁另列一表。
+一支。列在 unplaced 或 not_installed 的路標不進下載檔，說明頁在路線那一列可以
+點開來看。
 
 下列情形不產生總表、列出原因後結束，交給 CI 擋下：
 - 路線代碼重複；沒有代碼的路線，名稱重複
@@ -148,6 +149,9 @@ def route_signs(root, route, errors, held=None):
             held.append({
                 'route': route['code'], 'route_name': route['name'], 'no': no,
                 'landmark': landmark.get(no, ''), 'installed': no not in not_installed,
+                'operator': route['operator'], 'installed_on': str(route.get('installed', '')),
+                'source': route.get('source', route['operator']), 'color': route['color'],
+                'license': route['license'],
             })
     signs = []
     for no in sorted(place):
@@ -201,7 +205,7 @@ th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
 .dl li{{margin:4px 0}} .dl b{{display:inline-block;min-width:10em;margin-right:12px}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
-small{{color:#495057}}
+small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:pointer;color:#0d6efd}} td.h div{{margin:4px 0;font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -210,12 +214,12 @@ small{{color:#495057}}
 {downloads}
 <h2>路線</h2>
 <div class="wrap"><table>
-<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>座標來源</th><th>授權</th></tr></thead>
+<thead><tr><th>路線代碼</th><th>路線名稱</th><th>施作單位</th><th>施作日期</th><th>路標</th><th>沒有座標</th><th>座標來源</th><th>授權</th></tr></thead>
 <tbody>
 {rows}
 </tbody>
 </table></div>
-{held}
+<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。「沒有座標」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛。</small></p>
 <h2>授權</h2>
 <ul>
 <li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
@@ -229,56 +233,56 @@ small{{color:#495057}}
 """
 
 
-HELD = """<h2>還沒有座標的路標</h2>
-<p>牌面上有、但不在下載檔裡的路標。座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁；「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛。</p>
-<div class="wrap"><table>
-<thead><tr><th>路線代碼</th><th>路線名稱</th><th>里程碼</th><th>地標</th><th>狀況</th></tr></thead>
-<tbody>
-{rows}
-</tbody>
-</table></div>"""
-
-
-def held_rows(held):
-    """沒有座標的路標，一段連號一列：同一條路線、同樣狀況、都沒有地標的連號併成 418–432。"""
-    runs = []
-    for h in held:
-        last = runs[-1] if runs else None
-        if (last and not h['landmark'] and not last['landmark'] and last['route'] == h['route']
-                and last['route_name'] == h['route_name'] and last['installed'] == h['installed']
-                and last['to'] + 1 == h['no']):
-            last['to'] = h['no']
-        else:
-            runs.append(dict(h, to=h['no']))
+def held_cell(held):
+    """一條路線「沒有座標」那一格：支數，點開依狀況列出里程碼。同樣狀況、都沒有地標的
+    連號併成一段，例如 418–432。"""
+    if not held:
+        return ''
     e = html.escape
-    return '\n'.join(
-        '<tr><td class="c">%s</td><td>%s</td><td class="c">%s</td><td>%s</td><td class="c">%s</td></tr>' % (
-            e(r['route']), e(r['route_name']),
-            r['no'] if r['to'] == r['no'] else '%d–%d' % (r['no'], r['to']),
-            e(r['landmark']), 'OpenStreetMap 上沒有' if r['installed'] else '沒有施作')
-        for r in runs)
+    parts = []
+    for installed, label in ((True, 'OpenStreetMap 上沒有'), (False, '沒有施作')):
+        runs = []
+        for h in (h for h in held if h['installed'] == installed):
+            last = runs[-1] if runs else None
+            if last and not h['landmark'] and not last['landmark'] and last['to'] + 1 == h['no']:
+                last['to'] = h['no']
+            else:
+                runs.append(dict(h, to=h['no']))
+        if runs:
+            parts.append('<div>%s：%s</div>' % (label, '、'.join(
+                (str(r['no']) if r['to'] == r['no'] else '%d–%d' % (r['no'], r['to']))
+                + (' ' + e(r['landmark']) if r['landmark'] else '') for r in runs)))
+    return '<details><summary>%d</summary>%s</details>' % (len(held), ''.join(parts))
 
 
 def page(signs, built, held=()):
-    """說明頁：兩份總表的下載連結、每條路線一列、還沒有座標的路標、授權說明。"""
-    routes, count = [], {}
+    """說明頁：兩份總表的下載連結、每條路線一列（含點開看的沒有座標路標）、授權說明。"""
+    routes, count, waiting = [], {}, {}
     for s in signs:
         key = (s['route'], s['route_name'])
         if key not in count:
             routes.append(s)
         count[key] = count.get(key, 0) + 1
+    for h in held:
+        key = (h['route'], h['route_name'])
+        if key not in count:
+            # 一支座標都還沒有的路線也要有一列。
+            routes.append(dict(h, installed=h['installed_on']))
+            count[key] = 0
+        waiting.setdefault(key, []).append(h)
     e = html.escape
     downloads = '<ul class="dl">\n%s\n</ul>' % '\n'.join(
         '<li><b>%s 路線 %d 支</b><a href="signs-%s.csv" download>下載 CSV</a><a href="signs-%s.geojson" download>下載 GeoJSON</a></li>' % (
             name, sum(1 for s in signs if s['license'] == lic), code, code)
         for lic, (code, name, _) in LICENSES.items())
     rows = '\n'.join(
-        '<tr><td class="c">%s</td><td><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
-        '<td>%s</td><td class="n">%d</td><td>%s</td><td class="c">%s</td></tr>' % (
+        '<tr><td class="c">%s</td><td class="c"><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
+        '<td class="c">%s</td><td class="n">%d</td><td class="h">%s</td><td>%s</td><td class="c">%s</td></tr>' % (
             e(s['route']), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
-            count[(s['route'], s['route_name'])], e(s['source']), e(LICENSES[s['license']][1]))
+            count[(s['route'], s['route_name'])], held_cell(waiting.get((s['route'], s['route_name']), [])),
+            e(s['source']), e(LICENSES[s['license']][1]))
         for s in routes)
-    return PAGE.format(downloads=downloads, rows=rows, held=HELD.format(rows=held_rows(held)) if held else '',
+    return PAGE.format(downloads=downloads, rows=rows,
                        cc0=LICENSES['CC0-1.0'][2], odbl=LICENSES['ODbL-1.0'][2], repo=REPO, built=built)
 
 

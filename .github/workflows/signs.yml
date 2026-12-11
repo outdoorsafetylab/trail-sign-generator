@@ -23,4 +23,5 @@ jobs:
           python-version: '3.13'
       - run: pip install pyyaml
       - run: python3 tests/test_signs_table.py
+      - run: python3 tests/test_osm_sync.py
       - run: python3 tools/signs_table.py dist

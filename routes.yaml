@@ -17,10 +17,14 @@
 #   not_installed 選填：牌面上有、但沒有掛上去的里程碼，不進總表
 #   not_on_sign 選填：座標檔裡有、但牌面上沒有的里程碼，不進總表。沒列在這裡
 #             又不在牌面上，總表就不產生
+#   osm       選填：座標取自 OpenStreetMap 時，挑出這條路線里程樁的標籤，全部符合
+#             才算。name_prefix 是 name 去掉結尾里程數字後的開頭，幾個用 | 分開。
+#             tools/osm_sync.py 照這裡重產 positions 指的座標檔，每週自動跑一次
+#   same_as   選填：OpenStreetMap 上只標了另一條路線里程樁的號碼，照抄那支的座標，
+#             例如 {0: [CM320, 362]}
 #
 # 同一個路線代碼只能出現一次；沒有代碼的路線，名稱只能出現一次。
 
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=東|鹿東|南鹿東'
 - code: YM150
   name: 東小南山線
   color: '#ffcc00'
@@ -30,7 +34,10 @@
   data: 玉山後四峰/YM150.csv
   positions: 玉山後四峰/YM150_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=支'
+  osm:
+    source: 中華民國山岳協會
+    operator: 玉山國家公園管理處
+    name_prefix: '東|鹿東|南鹿東'
 # OpenStreetMap 上沒有 0 號的里程樁。
 - code: YM151
   name: 東小南鹿山支線
@@ -41,8 +48,11 @@
   data: 玉山後四峰/YM151.csv
   positions: 玉山後四峰/YM151_positions.csv
   source: OpenStreetMap
+  osm:
+    source: 中華民國山岳協會
+    operator: 玉山國家公園管理處
+    name_prefix: 支
   unplaced: [0]
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=南|南鹿東'
 - code: YM160
   name: 南玉山線
   color: '#ffff00'
@@ -52,7 +62,10 @@
   data: 玉山後四峰/YM160.csv
   positions: 玉山後四峰/YM160_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 operator=玉山國家公園管理處 'name_prefix=鹿|鹿東|南鹿東'
+  osm:
+    source: 中華民國山岳協會
+    operator: 玉山國家公園管理處
+    name_prefix: '南|南鹿東'
 - code: YM170
   name: 鹿山線
   color: '#00ff00'
@@ -62,7 +75,10 @@
   data: 玉山後四峰/YM170.csv
   positions: 玉山後四峰/YM170_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 network=雪山西稜
+  osm:
+    source: 中華民國山岳協會
+    operator: 玉山國家公園管理處
+    name_prefix: '鹿|鹿東|南鹿東'
 - code: SM300
   name: 雪山西稜
   color: '#ffff00'
@@ -72,9 +88,11 @@
   data: 雪山西稜/SM300.csv
   positions: 雪山西稜/SM300_positions.csv
   source: OpenStreetMap
+  osm:
+    source: 中華民國山岳協會
+    network: 雪山西稜
   unplaced: [0, 31, 47, 123, 161, 170, 188, 235, 260, 265, 270, 275, 280, 483]
   not_on_sign: [356, 378, 493]
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=中雪山
 - code: SM301
   name: 中雪山支線
   color: '#f58635'
@@ -84,7 +102,8 @@
   data: 雪山西稜/SM301.csv
   positions: 雪山西稜/SM301_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 network=火石山支線
+  osm:
+    network: 中雪山
 - code: SM302
   name: 火石山支線
   color: '#f58635'
@@ -94,7 +113,9 @@
   data: 雪山西稜/SM302.csv
   positions: 雪山西稜/SM302_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 source=中華民國山岳協會 old_operator=林務局東勢林區管理處
+  osm:
+    source: 中華民國山岳協會
+    network: 火石山支線
 - code: SM400
   name: 白姑大山
   color: '#ffff00'
@@ -104,7 +125,9 @@
   data: 白姑大山/SM400.csv
   positions: 白姑大山/SM400_positions.csv
   source: OpenStreetMap
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 network=能高安東軍縱走
+  osm:
+    source: 中華民國山岳協會
+    old_operator: 林務局東勢林區管理處
 # 418–432 在溪床營地與第二匯流口之間，下萬大溪的溪床段，這段沒有施作。
 - code: CM320
   name: 能高安東軍
@@ -115,10 +138,10 @@
   data: 能高安東軍/milestone.csv
   positions: 能高安東軍/CM320_positions.csv
   source: OpenStreetMap
+  osm:
+    network: 能高安東軍縱走
   not_installed: [418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432]
-# 座標：python3 tools/osm_positions.py TAIWAN_OSM_PBF 座標檔 note=安東軍山路線
 # 0 號掛在安東軍山岔路，跟 CM320 的 362 號同一處，OpenStreetMap 上只標了 362 號。
-# 座標檔第一列的 0 號是照抄 CM320_positions.csv 的 362 號，重新抓座標後要補回去。
 - code: CM323
   name: 安東軍山支線
   color: '#ff9000'
@@ -128,3 +151,6 @@
   data: 能高安東軍/milestone2.csv
   positions: 能高安東軍/CM323_positions.csv
   source: OpenStreetMap
+  osm:
+    note: 安東軍山路線
+  same_as: {0: [CM320, 362]}

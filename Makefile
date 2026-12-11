@@ -72,7 +72,7 @@ help:
 	@echo "  docker/generate <trailDir> <LINE_CODE...>  the same, inside the docker image"
 	@echo "  docker/build                               build the docker image"
 	@echo "  clean <trailDir>                           remove <trailDir>/output"
-	@echo "  test                                       regression tests (tests/run_tests.py, tests/test_signs_table.py)"
+	@echo "  test                                       regression tests (tests/run_tests.py, tests/test_signs_table.py, tests/test_osm_sync.py)"
 	@echo "  signs                                      build the sign table into dist/ (tools/signs_table.py)"
 	@echo ""
 	@echo "Examples:"
@@ -101,6 +101,7 @@ $(VENV)/.installed:
 test: $(VENV)/.installed
 	$(VENV)/bin/python3 tests/run_tests.py
 	$(VENV)/bin/python3 tests/test_signs_table.py
+	$(VENV)/bin/python3 tests/test_osm_sync.py
 
 # The sign table of every route in routes.yaml: dist/signs-cc0.* and
 # dist/signs-odbl.* (CSV and GeoJSON), one file per licence. Stops, listing why, when a route is repeated or a sign

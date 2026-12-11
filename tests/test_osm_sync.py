@@ -145,6 +145,14 @@ class OsmSyncTest(unittest.TestCase):
         self.assertIn('  unplaced: [3]  # 待確認\n', self.read('routes.yaml'))
         self.assertNotIn('### 總表檢查', text)
 
+    def test_an_edit_that_does_not_read_back_is_not_written(self):
+        # YAML keeps the last of two unplaced keys: editing the first changes nothing.
+        self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced: [2, 3]\n  unplaced: [2, 3]\n'))
+        before = self.read('routes.yaml')
+        found = [ms('甲', n, 24.0 + n / 1000, 121.0) for n in range(3)] + [ms('乙', 1, 24.1, 121.1)]
+        self.assertIn('- **unplaced 沒能自動改，請手動拿掉**：2', '\n'.join(osm_sync.sync(self.root, found)))
+        self.assertEqual(self.read('routes.yaml'), before)
+
     def test_an_unplaced_list_it_cannot_edit_is_left_to_a_person(self):
         self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced:\n    - 2\n    - 3\n'))
         before = self.read('routes.yaml')

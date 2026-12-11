@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # 手動觸發時也從 master 做，不帶進其他分支的 commit。
+          ref: master
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -41,8 +44,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          pr=$(gh pr list --head osm-sync --state open --json number --jq '.[0].number')
           if [ ! -s "$RUNNER_TEMP/report.md" ]; then
             echo "沒有變化"
+            # 上次的 PR 提議的變動，OpenStreetMap 上已經改回來了：關掉，免得被合併。
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --delete-branch --comment "OpenStreetMap 上的里程樁已經與 master 的座標檔一致，這張不用合併了。"
+            fi
             exit 0
           fi
           {
@@ -59,10 +67,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C osm-sync
-          git add routes.yaml '*_positions.csv'
+          # 同步程式只會改 routes.yaml 與各路線 positions 指的座標檔。
+          git add -A
           git commit -q -m "chore(signs): 從 OpenStreetMap 更新座標檔"
           git push -f origin osm-sync
-          pr=$(gh pr list --head osm-sync --state open --json number --jq '.[0].number')
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --body-file "$RUNNER_TEMP/body.md"
           else

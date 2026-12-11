@@ -57,21 +57,38 @@ def write_positions(path, place):
             w.writerow([no, '%.6f' % lat, '%.6f' % lng])
 
 
-def drop_unplaced(text, code, numbers):
-    """routes.yaml 的文字裡，路線 code 那一筆的 unplaced 拿掉 numbers。整串空了就刪掉那一行。"""
+def drop_unplaced(text, index, numbers):
+    """routes.yaml 的文字裡，第 index 筆路線（從 0 算）的 unplaced 拿掉 numbers，整串空了
+    就刪掉那一行。只認單行的 [..] 寫法（後面可以有註解）；改不了或改完讀回來不對，
+    回傳 None，由人手動改。"""
     lines = text.split('\n')
-    start = lines.index('- code: %s' % code)
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith('- ')), len(lines))
-    for i in range(start, end):
-        m = re.match(r'^(\s+unplaced:\s*)\[(.*)\]\s*$', lines[i])
+    starts = [i for i, line in enumerate(lines) if line.startswith('- ')]
+    if index >= len(starts):
+        return None
+    end = starts[index + 1] if index + 1 < len(starts) else len(lines)
+    for i in range(starts[index], end):
+        m = re.match(r'^(\s+unplaced:\s*)\[([^\]]*)\](\s*#.*)?$', lines[i])
         if m:
-            keep = [n for n in (int(v) for v in m.group(2).split(',') if v.strip()) if n not in numbers]
+            try:
+                listed = [int(v) for v in m.group(2).split(',') if v.strip()]
+            except ValueError:
+                return None
+            keep = [n for n in listed if n not in numbers]
             if keep:
-                lines[i] = '%s[%s]' % (m.group(1), ', '.join(map(str, keep)))
+                lines[i] = '%s[%s]%s' % (m.group(1), ', '.join(map(str, keep)), m.group(3) or '')
             else:
                 del lines[i]
             break
-    return '\n'.join(lines)
+    else:
+        return None
+    out = '\n'.join(lines)
+    try:
+        route = (yaml.safe_load(out) or [])[index]
+    except (yaml.YAMLError, IndexError):
+        return None
+    if set(route.get('unplaced') or []) != set(listed) - set(numbers):
+        return None
+    return out
 
 
 def fmt(here):
@@ -89,7 +106,7 @@ def sync(root, found):
         text = f.read()
     routes = yaml.safe_load(text) or []
     fresh, report = {}, []
-    for route in routes:
+    for index, route in enumerate(routes):
         if 'osm' not in route:
             continue
         label = route['code'] or route['name']
@@ -100,21 +117,32 @@ def sync(root, found):
         if errors:
             report += [title, ''] + ['- 沒有更新，挑里程樁時出錯：%s' % e for e in errors] + ['']
             continue
-        for no, (other, other_no) in (route.get('same_as') or {}).items():
-            if other_no in fresh.get(other, {}):
-                place[no] = fresh[other][other_no]
-        fresh[label] = place
         positions = os.path.join(root, route['positions'])
         old = read_positions(positions)
+        kept = []
+        for no, (other, other_no) in (route.get('same_as') or {}).items():
+            if other in fresh:
+                if other_no in fresh[other]:
+                    place[no] = fresh[other][other_no]
+            elif no in old:
+                # 那條路線這次沒更新：不知道它的位置變了沒，留著原本的座標。
+                place[no] = old[no]
+                kept.append('%d（%s 沒有更新）' % (no, other))
+        fresh[label] = place
         moved = sorted(((metres(old[n], place[n]), n) for n in set(old) & set(place) if fmt(old[n]) != fmt(place[n])), reverse=True)
         added, gone = set(place) - set(old), set(old) - set(place)
         placed = set(route.get('unplaced') or []) & set(place)
         if not (moved or added or gone):
             continue
         write_positions(positions, place)
-        if placed:
-            text = drop_unplaced(text, route['code'], placed)
         lines = []
+        if placed:
+            edited = drop_unplaced(text, index, placed)
+            if edited is None:
+                lines.append('- **unplaced 沒能自動改，請手動拿掉**：%s' % runs(placed))
+                placed = set()
+            else:
+                text = edited
         far = [(d, n) for d, n in moved if d > FAR]
         if far:
             lines.append('- **移動超過 %d 公尺**：%s' % (FAR, '、'.join('%d（%.0f 公尺）' % (n, d) for d, n in far)))
@@ -127,6 +155,8 @@ def sync(root, found):
             lines.append('- 從 unplaced 拿掉：%s' % runs(placed))
         if gone:
             lines.append('- **不見了**：%s' % runs(gone))
+        if kept:
+            lines.append('- same_as 保留原座標：%s' % '、'.join(kept))
         report += [title, ''] + lines + ['']
     if report:
         with open(path, 'w', encoding='utf-8') as f:

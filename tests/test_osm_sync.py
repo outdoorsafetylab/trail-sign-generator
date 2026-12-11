@@ -114,5 +114,47 @@ class OsmSyncTest(unittest.TestCase):
                          '里程,緯度,經度\n0,24.001000,121.000000\n1,24.100000,121.100000\n')
 
 
+    def test_same_as_keeps_its_place_when_the_other_route_fails(self):
+        # AA100 has 1 twice, so it is not updated; BB100 0 copies AA100 1.
+        found = [ms('甲', 0, 24.0, 121.0), ms('甲', 1, 24.001, 121.0), ms('甲', 1, 24.5, 121.5),
+                 ms('乙', 1, 24.1001, 121.1)]
+        text = '\n'.join(osm_sync.sync(self.root, found))
+        self.assertIn('- same_as 保留原座標：0（AA100 沒有更新）', text)
+        self.assertNotIn('不見了', text)
+        self.assertEqual(self.read('b/BB100_positions.csv'),
+                         '里程,緯度,經度\n0,24.001000,121.000000\n1,24.100100,121.100000\n')
+
+    def test_unplaced_on_a_route_without_a_code_keeps_its_comment(self):
+        self.put('routes.yaml', '''
+            - code: ''
+              name: 丙線
+              color: '#ffff00'
+              operator: 丙協會
+              license: ODbL-1.0
+              data: c/C.csv
+              positions: c/C_positions.csv
+              source: OpenStreetMap
+              osm: {network: 丙}
+              unplaced: [2, 3]  # 待確認
+        ''')
+        self.put('c/C.csv', HEADER + '丙線,0,,,\n丙線,2,,,\n丙線,3,,,\n')
+        self.put('c/C_positions.csv', '里程,緯度,經度\n0,24.000000,121.000000\n')
+        text = '\n'.join(osm_sync.sync(self.root, [ms('丙', 0, 24.0, 121.0), ms('丙', 2, 24.002, 121.0)]))
+        self.assertIn('### 丙線', text)
+        self.assertIn('- 從 unplaced 拿掉：2', text)
+        self.assertIn('  unplaced: [3]  # 待確認\n', self.read('routes.yaml'))
+        self.assertNotIn('### 總表檢查', text)
+
+    def test_an_unplaced_list_it_cannot_edit_is_left_to_a_person(self):
+        self.put('routes.yaml', self.read('routes.yaml').replace('  unplaced: [2, 3]\n', '  unplaced:\n    - 2\n    - 3\n'))
+        before = self.read('routes.yaml')
+        found = [ms('甲', n, 24.0 + n / 1000, 121.0) for n in range(3)] + [ms('乙', 1, 24.1, 121.1)]
+        text = '\n'.join(osm_sync.sync(self.root, found))
+        self.assertIn('- **unplaced 沒能自動改，請手動拿掉**：2', text)
+        self.assertNotIn('- 從 unplaced 拿掉：', text)
+        self.assertEqual(self.read('routes.yaml'), before)
+        self.assertIn('- AA100：里程碼 2 已有座標，從 unplaced 拿掉', text)
+
+
 if __name__ == '__main__':
     unittest.main()

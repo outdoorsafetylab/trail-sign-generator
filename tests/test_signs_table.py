@@ -132,7 +132,7 @@ class SignsTableTest(unittest.TestCase):
 
     def test_osm_tags_need_a_positions_file_from_osm(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, osm: {network: 甲}}
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, source: OpenStreetMap, osm: {network: 甲}}
             - {code: BB100, name: 乙線, color: '#ffff00', operator: 乙協會, license: ODbL-1.0, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 乙}}
         ''')
         self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')

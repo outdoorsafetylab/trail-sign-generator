@@ -298,14 +298,13 @@ def held_column(held, page):
 
 
 def route_link_error(route_link):
-    """--route-link 不能用時的原因，能用時是 None。只認 {code} 一個欄位，不能有 #，
-    因為兩段的錨點要接在後面。在寫任何檔案之前檢查，錯的網址不會留下寫到一半的輸出。"""
+    """--route-link 不能用時的原因，能用時是 None。只認 {code}，不用 Python 的 format
+    語法，其他大括號一律不收；不能有 #，因為兩段的錨點要接在後面。在寫任何檔案之前
+    檢查，錯的網址不會留下寫到一半的輸出。"""
     if '#' in route_link:
         return '--route-link 不能有 #，兩段的錨點會接在後面：%s' % route_link
-    try:
-        if route_link.format(code='X') == route_link:
-            raise KeyError('code')
-    except (KeyError, IndexError, ValueError):
+    rest = route_link.replace('{code}', '')
+    if rest == route_link or '{' in rest or '}' in rest:
         return '--route-link 要給只含 {code} 的網址，例如 /trail-signs/{code}：%s' % route_link
     return None
 
@@ -314,7 +313,7 @@ def route_page(code, route_link):
     """路線自己的頁面網址；沒有 route_link 或沒有代碼時是空字串。"""
     if not route_link or not code:
         return ''
-    return route_link.format(code=urllib.parse.quote(code, safe=''))
+    return route_link.replace('{code}', urllib.parse.quote(code, safe=''))
 
 
 def route_cell(code, route_link):

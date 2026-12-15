@@ -146,8 +146,11 @@ class SignsTableTest(unittest.TestCase):
     def test_route_link_is_checked_before_anything_is_written(self):
         self.assertIsNone(signs_table.route_link_error('/trail-signs/{code}'))
         self.assertIsNone(signs_table.route_link_error('https://example.org/r?c={code}'))
+        # Replaced as it is, every time it appears.
+        self.assertEqual(signs_table.route_page('A/B 1', '/r/{code}/{code}'), '/r/A%2FB%201/A%2FB%201')
         for bad in ('/trail-signs/', '/trail-signs/{code}/{lang}', '/trail-signs/{0}', '/trail-signs/{code',
-                    '/trail-signs/{code}#intro'):
+                    '/trail-signs/{code}#intro', '/trail-signs/{{code}}', '/trail-signs/{code[0]}',
+                    '/trail-signs/{code:{code}<5}', '/trail-signs/{code}}'):
             self.assertIsNotNone(signs_table.route_link_error(bad), bad)
         # main() refuses before it writes: an existing page is left as it was.
         out = os.path.join(self.root, 'out')

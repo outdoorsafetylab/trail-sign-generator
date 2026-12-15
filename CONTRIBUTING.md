@@ -4,7 +4,8 @@
 
 ## 送資料之前
 
-- **授權**：每條路線選一種，CC0 或 ODbL，見 [DATA-LICENSE.md](DATA-LICENSE.md)。CC0 誰都能不設條件地使用；ODbL 要求標出處、改過再公開要用同樣授權。送出資料代表你同意以選的授權釋出。座標從 OpenStreetMap 回溯的路線只能選 ODbL。
+- **位置要先標在 OpenStreetMap**：總表的路標位置只認 OpenStreetMap 上的里程樁，牌面 CSV 的座標是規劃位置，不用。施作後在 OpenStreetMap 上每支路標掛的地方加一個里程樁（`highway=milestone`），寫上里程（`distance`，公里；或 `name`，例如 `28.4K`），再加能挑出這條路線的標籤，例如 `network`、`source`。這一步由施作單位自己完成；不會編輯 OpenStreetMap 的話，魯地圖社群的圖客通常願意幫忙。
+- **授權**：全部路線依 ODbL 釋出，見 [DATA-LICENSE.md](DATA-LICENSE.md)。ODbL 要求標出處、改過再公開要用同樣授權。送出資料代表你同意以 ODbL 釋出。
 - **有權釋出**：受林業及自然保育署、國家公園等機關委託施作的路線，資料可能依合約屬於委託機關。請先確認你的單位可以釋出。
 - **只收已經掛上去的路標**：還沒施作的路線先不要放。
 
@@ -13,9 +14,8 @@
 1. **牌面 CSV**：放在步道目錄下，命名與欄位見 [README](README.md) 的「使用方式」。總表會讀：
    - `里程`：里程碼，整數。為了排滿版面多印的備品列可以重複，總表只算一支。
    - `地標名稱`：選填。
-   - `緯度`、`經度`，或 `緯度(DD)`、`經度(DD)`：十進位度數。
-2. **座標檔**：欄位是 `里程`、`緯度`、`經度`，有它就不用牌面 CSV 的座標。牌面 CSV 的座標是規劃位置，施作後依實際位置標在 OpenStreetMap 上的里程樁才是牌子掛的地方，所以座標檔從 OpenStreetMap 產生：`osm` 寫挑出這條路線里程樁的標籤，用 `tools/osm_positions.py` 產生座標檔，`source` 寫 `OpenStreetMap`，授權選 ODbL。之後每週會自動照 `osm` 重產，有變化就開 PR。OpenStreetMap 上還沒有的里程碼列在 `unplaced`。
-3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、授權、牌面 CSV 的路徑，各欄說明在檔案開頭。施作日期知道就寫。
+2. **座標檔**：欄位是 `里程`、`緯度`、`經度`，從 OpenStreetMap 的里程樁產生：`osm` 寫挑出這條路線里程樁的標籤，用 `tools/osm_positions.py` 產生座標檔。之後每週會自動照 `osm` 重產，有變化就開 PR。OpenStreetMap 上還沒有的里程碼列在 `unplaced`。
+3. **`routes.yaml` 加一筆**：路線代碼、名稱、底色、施作單位、牌面 CSV 與座標檔的路徑、`osm`，各欄說明在檔案開頭。施作日期知道就寫。
 
 送出前在本機跑：
 
@@ -26,15 +26,15 @@ make signs
 下列情形總表不會產生，會列出原因：
 
 - 路線代碼跟別條路線重複；沒有代碼的路線，名稱重複
-- 授權不是 CC0-1.0 或 ODbL-1.0；座標取自 OpenStreetMap 的路線選了 CC0
-- 同一個里程碼有兩組不同的座標
+- 少了座標檔或 `osm`；還寫著已經不用的 `license` 或 `source`
+- 座標檔裡同一個里程碼出現兩次
 - 牌面上的里程碼沒有座標。確定還沒有座標的路標，列在這條路線的 `unplaced`；印了但沒有掛的，列在 `not_installed`
 - 座標檔裡有牌面上沒有的里程碼。確定牌面上沒有、只是 OpenStreetMap 上有的，列在這條路線的 `not_on_sign`
 
 ## 怎麼送
 
 - **會用 GitHub**：fork 後送 pull request。
-- **不會用 GitHub**：開一個 [issue](https://github.com/outdoorsafetylab/trail-sign-generator/issues/new)，附上牌面 CSV、施作單位、施作日期與選的授權，由維護者代為加入。
+- **不會用 GitHub**：開一個 [issue](https://github.com/outdoorsafetylab/trail-sign-generator/issues/new)，附上牌面 CSV、施作單位、施作日期，並說明里程樁在 OpenStreetMap 上怎麼認（標籤），由維護者代為加入。
 
 ## 更正
 

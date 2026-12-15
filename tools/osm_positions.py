@@ -3,8 +3,8 @@
 
 牌面 CSV 裡的座標是規劃時的位置，不一定是牌子實際掛的地方。施工後施作團隊
 照實際位置在 OpenStreetMap 標上里程樁（highway=milestone），總表的座標就從
-那裡取。輸出的座標檔來自 OpenStreetMap，依 ODbL 釋出，routes.yaml 裡這條
-路線要寫 source: OpenStreetMap、license: ODbL-1.0。
+那裡取。輸出的座標檔來自 OpenStreetMap，依 ODbL 釋出；routes.yaml 裡這條
+路線的 positions 指向它，osm 寫挑里程樁的標籤。
 
 只在要重新取座標時手動執行，總表不會呼叫它。需要 osmium，與 Geofabrik 的
 taiwan-latest.osm.pbf：

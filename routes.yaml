@@ -4,21 +4,18 @@
 #   name      路線名稱
 #   color     路線底色，地圖用
 #   operator  施作單位
-#   license   授權：CC0-1.0 或 ODbL-1.0。座標取自 OpenStreetMap 的路線只能是
-#             ODbL-1.0
 #   installed 施作日期，YYYY、YYYY-MM 或 YYYY-MM-DD。施作超過一天寫起訖，例如
 #             2021-11-19~22，跨月寫 2021-11-29~12-02。不知道就不寫
 #   data      牌面 CSV，相對於 repo 根目錄
-#   positions 選填：另一份座標檔（欄位 里程、緯度、經度）。有它就不用牌面 CSV 的座標
-#   source    選填：座標的來源，沒寫就是施作單位。取自 OpenStreetMap 的寫
-#             OpenStreetMap，總表會標明出處
+#   positions 座標檔（欄位 里程、緯度、經度），由 tools/osm_positions.py 從 OpenStreetMap
+#             產生。路標位置只認這份，牌面 CSV 的座標是規劃位置、不用
 #   unplaced  選填：牌面上有、但還沒有座標的里程碼。這些路標不進總表；沒列在這裡
 #             又沒有座標，總表就不產生
 #   not_installed 選填：牌面上有、但沒有掛上去的里程碼，不進總表
 #   not_on_sign 選填：座標檔裡有、但牌面上沒有的里程碼，不進總表。沒列在這裡
 #             又不在牌面上，總表就不產生
-#   osm       選填：座標取自 OpenStreetMap 時，挑出這條路線里程樁的標籤，全部符合
-#             才算。name_prefix 是 name 去掉結尾里程數字後的開頭，幾個用 | 分開。
+#   osm       挑出這條路線里程樁的 OpenStreetMap 標籤，全部符合才算。name_prefix
+#             是 name 去掉結尾里程數字後的開頭，幾個用 | 分開。
 #             tools/osm_sync.py 照這裡重產 positions 指的座標檔，每週自動跑一次
 #   same_as   選填：OpenStreetMap 上只標了另一條路線里程樁的號碼，照抄那支的座標，
 #             例如 {0: [CM320, 362]}
@@ -30,10 +27,8 @@
   color: '#ffcc00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: ODbL-1.0
   data: 玉山後四峰/YM150.csv
   positions: 玉山後四峰/YM150_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     operator: 玉山國家公園管理處
@@ -44,10 +39,8 @@
   color: '#ff66ff'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: ODbL-1.0
   data: 玉山後四峰/YM151.csv
   positions: 玉山後四峰/YM151_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     operator: 玉山國家公園管理處
@@ -58,10 +51,8 @@
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: ODbL-1.0
   data: 玉山後四峰/YM160.csv
   positions: 玉山後四峰/YM160_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     operator: 玉山國家公園管理處
@@ -71,10 +62,8 @@
   color: '#00ff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
-  license: ODbL-1.0
   data: 玉山後四峰/YM170.csv
   positions: 玉山後四峰/YM170_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     operator: 玉山國家公園管理處
@@ -84,10 +73,8 @@
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: ODbL-1.0
   data: 雪山西稜/SM300.csv
   positions: 雪山西稜/SM300_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     network: 雪山西稜
@@ -98,10 +85,8 @@
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: ODbL-1.0
   data: 雪山西稜/SM301.csv
   positions: 雪山西稜/SM301_positions.csv
-  source: OpenStreetMap
   osm:
     network: 中雪山
 - code: SM302
@@ -109,10 +94,8 @@
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
-  license: ODbL-1.0
   data: 雪山西稜/SM302.csv
   positions: 雪山西稜/SM302_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     network: 火石山支線
@@ -121,10 +104,8 @@
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2021-11-19~22'
-  license: ODbL-1.0
   data: 白姑大山/SM400.csv
   positions: 白姑大山/SM400_positions.csv
-  source: OpenStreetMap
   osm:
     source: 中華民國山岳協會
     old_operator: 林務局東勢林區管理處
@@ -134,10 +115,8 @@
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2022-11-03~08'
-  license: ODbL-1.0
   data: 能高安東軍/milestone.csv
   positions: 能高安東軍/CM320_positions.csv
-  source: OpenStreetMap
   osm:
     network: 能高安東軍縱走
   not_installed: [418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432]
@@ -147,10 +126,8 @@
   color: '#ff9000'
   operator: 中華民國山岳協會
   installed: '2022-11-03~08'
-  license: ODbL-1.0
   data: 能高安東軍/milestone2.csv
   positions: 能高安東軍/CM323_positions.csv
-  source: OpenStreetMap
   osm:
     note: 安東軍山路線
   same_as: {0: [CM320, 362]}

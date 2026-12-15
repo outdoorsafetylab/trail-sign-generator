@@ -108,6 +108,22 @@ class SignsTableTest(unittest.TestCase):
         self.assertIn(cell, page)
         self.assertEqual(signs_table.held_cell([]), '')
 
+    def test_route_codes_link_to_their_page_when_asked(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: '', name: 乙線, color: '#ff0000', operator: 乙協會, license: CC0-1.0, data: b/BB100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        self.put('b/BB100.csv', HEADER + '乙線,0,,24.2,121.2\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        linked = signs_table.page(signs, 'now', (), '/trail-signs/{code}')
+        self.assertIn('<td class="c"><a href="/trail-signs/AA100">AA100</a></td>', linked)
+        self.assertIn('<td class="c"></td><td class="c"><span class="dot" style="background:#ff0000"></span>乙線', linked)
+        plain = signs_table.page(signs, 'now', ())
+        self.assertIn('<td class="c">AA100</td>', plain)
+        self.assertNotIn('/trail-signs/', plain)
+
     def test_positions_not_on_the_sign_can_be_listed_and_are_held(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, positions: a/AA100_positions.csv, source: OpenStreetMap, not_on_sign: [7]}

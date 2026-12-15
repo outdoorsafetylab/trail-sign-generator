@@ -297,6 +297,19 @@ def held_column(held, page):
     return held_links(held, page) if page else held_cell(held)
 
 
+def route_link_error(route_link):
+    """--route-link 不能用時的原因，能用時是 None。只認 {code} 一個欄位，不能有 #，
+    因為兩段的錨點要接在後面。在寫任何檔案之前檢查，錯的網址不會留下寫到一半的輸出。"""
+    if '#' in route_link:
+        return '--route-link 不能有 #，兩段的錨點會接在後面：%s' % route_link
+    try:
+        if route_link.format(code='X') == route_link:
+            raise KeyError('code')
+    except (KeyError, IndexError, ValueError):
+        return '--route-link 要給只含 {code} 的網址，例如 /trail-signs/{code}：%s' % route_link
+    return None
+
+
 def route_page(code, route_link):
     """路線自己的頁面網址；沒有 route_link 或沒有代碼時是空字串。"""
     if not route_link or not code:
@@ -375,8 +388,11 @@ def main():
     args = sys.argv[1:]
     route_link = None
     if args[:1] == ['--route-link']:
-        if len(args) < 2 or '{code}' not in args[1]:
-            sys.exit('--route-link 要給含 {code} 的網址，例如 /trail-signs/{code}')
+        if len(args) < 2:
+            sys.exit('--route-link 要給只含 {code} 的網址，例如 /trail-signs/{code}')
+        error = route_link_error(args[1])
+        if error:
+            sys.exit(error)
         route_link, args = args[1], args[2:]
     out = args[0] if args else os.path.join(ROOT, 'dist')
     held = []

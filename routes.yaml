@@ -2,6 +2,8 @@
 #
 #   code      路線代碼，跟牌面一樣；沒有代碼的路線留空字串，改用 name 辨認
 #   name      路線名稱
+#   area      路線所在的區域，例如 玉山後四峰。牌面只印路線名稱，剛入門的山友不一定
+#             知道 東小南山線 在哪裡；地圖與路線頁會一起寫出區域
 #   color     路線底色，地圖用
 #   operator  施作單位
 #   installed 施作日期，YYYY、YYYY-MM 或 YYYY-MM-DD。施作超過一天寫起訖，例如
@@ -24,6 +26,7 @@
 
 - code: YM150
   name: 東小南山線
+  area: 玉山後四峰
   color: '#ffcc00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
@@ -36,6 +39,7 @@
 # OpenStreetMap 上沒有 0 號的里程樁。
 - code: YM151
   name: 東小南鹿山支線
+  area: 玉山後四峰
   color: '#ff66ff'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
@@ -48,6 +52,7 @@
   unplaced: [0]
 - code: YM160
   name: 南玉山線
+  area: 玉山後四峰
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
@@ -59,6 +64,7 @@
     name_prefix: '南|南鹿東'
 - code: YM170
   name: 鹿山線
+  area: 玉山後四峰
   color: '#00ff00'
   operator: 中華民國山岳協會
   installed: '2024-12-07~10'
@@ -70,6 +76,7 @@
     name_prefix: '鹿|鹿東|南鹿東'
 - code: SM300
   name: 雪山西稜
+  area: 雪山西稜
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
@@ -82,6 +89,7 @@
   not_on_sign: [356, 378, 493]
 - code: SM301
   name: 中雪山支線
+  area: 雪山西稜
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
@@ -91,6 +99,7 @@
     network: 中雪山
 - code: SM302
   name: 火石山支線
+  area: 雪山西稜
   color: '#f58635'
   operator: 中華民國山岳協會
   installed: '2026-10-08~13'
@@ -101,6 +110,7 @@
     network: 火石山支線
 - code: SM400
   name: 白姑大山
+  area: 白姑大山
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2021-11-19~22'
@@ -112,6 +122,7 @@
 # 418–432 在溪床營地與第二匯流口之間，下萬大溪的溪床段，這段沒有施作。
 - code: CM320
   name: 能高安東軍
+  area: 能高安東軍
   color: '#ffff00'
   operator: 中華民國山岳協會
   installed: '2022-11-03~08'
@@ -123,6 +134,7 @@
 # 0 號掛在安東軍山岔路，跟 CM320 的 362 號同一處，OpenStreetMap 上只標了 362 號。
 - code: CM323
   name: 安東軍山支線
+  area: 能高安東軍
   color: '#ff9000'
   operator: 中華民國山岳協會
   installed: '2022-11-03~08'

@@ -44,7 +44,7 @@ class SignsTableTest(unittest.TestCase):
         out = []
         for r in routes:
             d = r['code'] or 'x'
-            out.append(dict({'color': '#ffff00', 'operator': '甲協會', 'data': '%s/%s.csv' % (d, d),
+            out.append(dict({'area': '甲山區', 'color': '#ffff00', 'operator': '甲協會', 'data': '%s/%s.csv' % (d, d),
                              'positions': '%s/%s_positions.csv' % (d, d), 'osm': {'network': r['name']}}, **r))
         self.put('routes.yaml', yaml.safe_dump(out, allow_unicode=True))
 
@@ -73,17 +73,19 @@ class SignsTableTest(unittest.TestCase):
 
     def test_a_route_needs_positions_and_osm_and_no_licence_or_source(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, osm: {network: 甲}}
-            - {code: BB100, name: 乙線, color: '#ffff00', operator: 乙協會, data: b/BB100.csv, positions: b/BB100_positions.csv}
-            - {code: CC100, name: 丙線, color: '#ffff00', operator: 丙協會, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 丙}, license: CC0-1.0}
-            - {code: DD100, name: 丁線, color: '#ffff00', operator: 丁協會, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 丁}, license: ODbL-1.0, source: OpenStreetMap}
+            - {code: AA100, name: 甲線, area: 甲山區, color: '#ffff00', operator: 甲協會, data: a/AA100.csv, osm: {network: 甲}}
+            - {code: BB100, name: 乙線, area: 甲山區, color: '#ffff00', operator: 乙協會, data: b/BB100.csv, positions: b/BB100_positions.csv}
+            - {code: CC100, name: 丙線, area: 甲山區, color: '#ffff00', operator: 丙協會, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 丙}, license: CC0-1.0}
+            - {code: DD100, name: 丁線, area: 甲山區, color: '#ffff00', operator: 丁協會, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 丁}, license: ODbL-1.0, source: OpenStreetMap}
+            - {code: EE100, name: 戊線, color: '#ffff00', operator: 戊協會, data: b/BB100.csv, positions: b/BB100_positions.csv, osm: {network: 戊}}
         ''')
         self.put('b/BB100.csv', HEADER + '乙線,0,,,\n')
         self.put('b/BB100_positions.csv', POS + '0,24.1,121.1\n')
         signs, errors = self.build()
         self.assertEqual(errors, ['routes.yaml 第 1 筆少了 positions', 'routes.yaml 第 2 筆少了 osm',
                                   'CC100：拿掉 license，座標一律取自 OpenStreetMap、授權是 ODbL-1.0',
-                                  'DD100：拿掉 license、source，座標一律取自 OpenStreetMap、授權是 ODbL-1.0'])
+                                  'DD100：拿掉 license、source，座標一律取自 OpenStreetMap、授權是 ODbL-1.0',
+                                  'routes.yaml 第 5 筆少了 area'])
         self.assertEqual(signs, [])
 
     def test_osm_and_the_files_must_be_given(self):
@@ -97,7 +99,10 @@ class SignsTableTest(unittest.TestCase):
                 ({'osm': ['network']}, 'osm 要寫挑出這條路線里程樁的標籤'),
                 ({'positions': None}, 'positions 要寫檔案路徑'),
                 ({'positions': ''}, 'positions 要寫檔案路徑'),
-                ({'data': ' '}, 'data 要寫檔案路徑')):
+                ({'data': ' '}, 'data 要寫檔案路徑'),
+                ({'area': None}, 'area 要寫路線所在的區域'),
+                ({'area': ' '}, 'area 要寫路線所在的區域'),
+                ({'area': ['玉山']}, 'area 要寫路線所在的區域')):
             self.lines(dict(base, **change))
             signs, errors = self.build()
             self.assertEqual(len(errors), 1, change)
@@ -342,9 +347,9 @@ class SignsTableTest(unittest.TestCase):
 
     def test_missing_fields_and_files_stop(self):
         self.routes('''
-            - {code: AA100, name: 甲線, color: '#ffff00', data: a/AA100.csv, positions: a/p.csv, osm: {network: 甲}}
-            - {code: CC300, name: 丙線, color: '#ffff00', operator: 丙協會, data: c/none.csv, positions: c/p.csv, osm: {network: 丙}}
-            - {code: DD400, name: 丁線, color: '#ffff00', operator: 丁協會, data: d/DD400.csv, positions: d/none.csv, osm: {network: 丁}}
+            - {code: AA100, name: 甲線, area: 甲山區, color: '#ffff00', data: a/AA100.csv, positions: a/p.csv, osm: {network: 甲}}
+            - {code: CC300, name: 丙線, area: 甲山區, color: '#ffff00', operator: 丙協會, data: c/none.csv, positions: c/p.csv, osm: {network: 丙}}
+            - {code: DD400, name: 丁線, area: 甲山區, color: '#ffff00', operator: 丁協會, data: d/DD400.csv, positions: d/none.csv, osm: {network: 丁}}
         ''')
         self.put('d/DD400.csv', HEADER + '丁線,0,,,\n')
         _, errors = self.build()

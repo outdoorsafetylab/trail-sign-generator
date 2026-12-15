@@ -254,12 +254,12 @@ def held_cell(held):
 
 # 有路線頁時，「待確認」依路線頁的兩段分開計數，各自連到那一段（錨點 onsite、data）：
 # 沒有施作的要到現場掛牌，其餘是資料要改。
-HELD_SECTIONS = (('onsite', '現場待處理', ('not_installed',)),
-                 ('data', '資料要修正', ('unplaced', 'not_on_sign')))
+HELD_SECTIONS = (('onsite', '現場問題', ('not_installed',)),
+                 ('data', '資料問題', ('unplaced', 'not_on_sign')))
 
 
 HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 多出、牌面上沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。'
-HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場待處理」是牌子沒有掛；「資料要修正」是 OpenStreetMap 上還沒有人標上這支的里程樁，或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。路線頁另外列出山友回報、還沒排除的問題。'
+HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場問題」是牌子沒有掛；「資料問題」是 OpenStreetMap 上還沒有人標上這支的里程樁，或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。路線頁另外列出山友回報、還沒排除的問題。'
 
 
 def held_links(held, page):

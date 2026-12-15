@@ -159,8 +159,8 @@ class SignsTableTest(unittest.TestCase):
         signs, errors = signs_table.build(self.root, held)
         self.assertEqual(errors, [])
         page = signs_table.page(signs, 'now', held, '/trail-signs/{code}')
-        self.assertIn('<td class="h"><div><a href="/trail-signs/AA100#onsite">現場待處理 1</a></div>'
-                      '<div><a href="/trail-signs/AA100#data">資料要修正 1</a></div></td>', page)
+        self.assertIn('<td class="h"><div><a href="/trail-signs/AA100#onsite">現場問題 1</a></div>'
+                      '<div><a href="/trail-signs/AA100#data">資料問題 1</a></div></td>', page)
         # A route with no code has no page, so its held signs open in place.
         self.assertIn('<td class="h">%s</td>' % signs_table.held_cell([h for h in held if h['route_name'] == '乙線']), page)
         self.assertIn('<details><summary>1</summary>', page)
@@ -195,11 +195,11 @@ class SignsTableTest(unittest.TestCase):
         held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'status': st}
                 for n, st in ((1, 'unplaced'), (2, 'not_installed'), (3, 'not_installed'), (4, 'not_on_sign'))]
         self.assertEqual(signs_table.held_column(held, '/trail-signs/AA100'),
-                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>'
-                         '<div><a href="/trail-signs/AA100#data">資料要修正 2</a></div>')
+                         '<div><a href="/trail-signs/AA100#onsite">現場問題 2</a></div>'
+                         '<div><a href="/trail-signs/AA100#data">資料問題 2</a></div>')
         # A part with none is left out.
         self.assertEqual(signs_table.held_column(held[1:3], '/trail-signs/AA100'),
-                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>')
+                         '<div><a href="/trail-signs/AA100#onsite">現場問題 2</a></div>')
         self.assertEqual(signs_table.held_column([], '/trail-signs/AA100'), '')
         # No page: opened in place, as before.
         self.assertEqual(signs_table.held_column(held, ''), signs_table.held_cell(held))

@@ -8,13 +8,13 @@
 
 ## 路標總表
 
-已經掛上去的路標，由 `routes.yaml` 列出的路線產生一份總表，一支路標一筆，含路線代碼、里程碼、座標、地標與施作單位。合併到 master 後由維護者同步到 <https://gpx.oslab.tw/trail-signs/>（CI 只檢查、不發佈），有 CSV 與 GeoJSON 兩種格式，依授權分成 CC0 與 ODbL 兩份。本機產生：
+已經掛上去的路標，由 `routes.yaml` 列出的路線產生一份總表，一支路標一筆，含路線代碼、里程碼、座標、地標與施作單位。合併到 master 後由維護者同步到 <https://gpx.oslab.tw/trail-signs/>（CI 只檢查、不發佈），有 CSV 與 GeoJSON 兩種格式。路標位置一律取自 OpenStreetMap 上的里程樁，依 ODbL 釋出。本機產生：
 
 ```bash
 $ make signs
 ```
 
-每條路線的授權是 CC0 或 ODbL，見 [DATA-LICENSE.md](DATA-LICENSE.md)。其他協會要加入自己施作的路線，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+授權見 [DATA-LICENSE.md](DATA-LICENSE.md)。其他協會要加入自己施作的路線，見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 源起
 

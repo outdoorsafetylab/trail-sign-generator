@@ -16,10 +16,8 @@ ROUTES = '''
       name: 甲線
       color: '#ffff00'
       operator: 甲協會
-      license: ODbL-1.0
       data: a/AA100.csv
       positions: a/AA100_positions.csv
-      source: OpenStreetMap
       osm:
         network: 甲
       unplaced: [2, 3]
@@ -27,10 +25,8 @@ ROUTES = '''
       name: 乙線
       color: '#ff0000'
       operator: 乙協會
-      license: ODbL-1.0
       data: b/BB100.csv
       positions: b/BB100_positions.csv
-      source: OpenStreetMap
       osm:
         network: 乙
       same_as: {0: [AA100, 1]}
@@ -130,10 +126,8 @@ class OsmSyncTest(unittest.TestCase):
               name: 丙線
               color: '#ffff00'
               operator: 丙協會
-              license: ODbL-1.0
               data: c/C.csv
               positions: c/C_positions.csv
-              source: OpenStreetMap
               osm: {network: 丙}
               unplaced: [2, 3]  # 待確認
         ''')

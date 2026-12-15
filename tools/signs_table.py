@@ -22,7 +22,11 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
 - 列在 unplaced 或 not_installed 的里程碼已有座標
 - 座標檔裡有牌面上沒有的里程碼，且沒有列在這條路線的 not_on_sign；列在 not_on_sign 的里程碼不是座標檔多出的
 
-    python3 tools/signs_table.py [輸出目錄，預設 dist]
+    python3 tools/signs_table.py [--route-link 網址] [輸出目錄，預設 dist]
+
+給 --route-link（含 {code}，例如 /trail-signs/{code}）時，說明頁的路線代碼連到
+那條路線自己的頁面，「待確認」依那一頁的兩段（錨點 onsite、data）分開計數並連過去；
+沒有代碼的路線不連。
 """
 import csv
 import datetime
@@ -30,6 +34,7 @@ import html
 import json
 import os
 import sys
+import urllib.parse
 
 import yaml
 
@@ -229,7 +234,7 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 {rows}
 </tbody>
 </table></div>
-<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 多出、牌面上沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。</small></p>
+<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。{held_note}</small></p>
 <h2>授權</h2>
 <ul>
 <li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
@@ -266,7 +271,62 @@ def held_cell(held):
     return '<details><summary>%d</summary>%s</details>' % (len(held), ''.join(parts))
 
 
-def page(signs, built, held=()):
+# 有路線頁時，「待確認」依路線頁的兩段分開計數，各自連到那一段（錨點 onsite、data）：
+# 沒有施作的要到現場掛牌，其餘是資料要改。
+HELD_SECTIONS = (('onsite', '現場待處理', ('not_installed',)),
+                 ('data', '資料要修正', ('unplaced', 'not_on_sign')))
+
+
+HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 多出、牌面上沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。'
+HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場待處理」是牌子沒有掛；「資料要修正」是 OpenStreetMap 上還沒有人標上這支的里程樁，或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。路線頁另外列出山友回報、還沒排除的問題。'
+
+
+def held_links(held, page):
+    """有路線頁時「待確認」那一格：每一段一個連到該段的支數，0 支的段不寫。"""
+    e = html.escape
+    parts = []
+    for anchor, label, statuses in HELD_SECTIONS:
+        n = sum(1 for h in held if h['status'] in statuses)
+        if n:
+            parts.append('<div><a href="%s#%s">%s %d</a></div>' % (e(page), anchor, label, n))
+    return ''.join(parts)
+
+
+def held_column(held, page):
+    """「待確認」那一格：有路線頁時連過去，沒有時點開看。"""
+    return held_links(held, page) if page else held_cell(held)
+
+
+def route_link_error(route_link):
+    """--route-link 不能用時的原因，能用時是 None。只認 {code}，不用 Python 的 format
+    語法，其他大括號一律不收；不能有 #，因為兩段的錨點要接在後面。在寫任何檔案之前
+    檢查，錯的網址不會留下寫到一半的輸出。"""
+    if '#' in route_link:
+        return '--route-link 不能有 #，兩段的錨點會接在後面：%s' % route_link
+    rest = route_link.replace('{code}', '')
+    if rest == route_link or '{' in rest or '}' in rest:
+        return '--route-link 要給只含 {code} 的網址，例如 /trail-signs/{code}：%s' % route_link
+    return None
+
+
+def route_page(code, route_link):
+    """路線自己的頁面網址；沒有 route_link 或沒有代碼時是空字串。"""
+    if not route_link or not code:
+        return ''
+    return route_link.replace('{code}', urllib.parse.quote(code, safe=''))
+
+
+def route_cell(code, route_link):
+    """路線代碼那一格。有 route_link（例如 /trail-signs/{code}）時，有代碼的路線連到
+    它自己的頁面。"""
+    e = html.escape
+    page = route_page(code, route_link)
+    if not page:
+        return e(code)
+    return '<a href="%s">%s</a>' % (e(page), e(code))
+
+
+def page(signs, built, held=(), route_link=None):
     """說明頁：兩份總表的下載連結、每條路線一列（含點開看的待確認路標）、授權說明。"""
     routes, count, waiting = [], {}, {}
     for s in signs:
@@ -289,15 +349,15 @@ def page(signs, built, held=()):
     rows = '\n'.join(
         '<tr><td class="c">%s</td><td class="c"><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
         '<td class="c">%s</td><td class="n">%d</td><td class="h">%s</td><td>%s</td><td class="c">%s</td></tr>' % (
-            e(s['route']), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
-            count[(s['route'], s['route_name'])], held_cell(waiting.get((s['route'], s['route_name']), [])),
+            route_cell(s['route'], route_link), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
+            count[(s['route'], s['route_name'])], held_column(waiting.get((s['route'], s['route_name']), []), route_page(s['route'], route_link)),
             e(s['source']), e(LICENSES[s['license']][1]))
         for s in routes)
-    return PAGE.format(downloads=downloads, rows=rows,
+    return PAGE.format(downloads=downloads, rows=rows, held_note=HELD_NOTE_LINKED if route_link else HELD_NOTE,
                        cc0=LICENSES['CC0-1.0'][2], odbl=LICENSES['ODbL-1.0'][2], repo=REPO, built=built)
 
 
-def write(signs, out, held=()):
+def write(signs, out, held=(), route_link=None):
     """每種授權寫一份 CSV 與 GeoJSON，沒有路線的授權也寫一份空的，網址才固定。"""
     os.makedirs(out, exist_ok=True)
     for lic, (code, _, _) in LICENSES.items():
@@ -320,17 +380,26 @@ def write(signs, out, held=()):
             f.write('\n')
     built = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(page(signs, built, held))
+        f.write(page(signs, built, held, route_link))
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist')
+    args = sys.argv[1:]
+    route_link = None
+    if args[:1] == ['--route-link']:
+        if len(args) < 2:
+            sys.exit('--route-link 要給只含 {code} 的網址，例如 /trail-signs/{code}')
+        error = route_link_error(args[1])
+        if error:
+            sys.exit(error)
+        route_link, args = args[1], args[2:]
+    out = args[0] if args else os.path.join(ROOT, 'dist')
     held = []
     signs, errors = build(ROOT, held)
     if errors:
         print('\n'.join(errors), file=sys.stderr)
         sys.exit(1)
-    write(signs, out, held)
+    write(signs, out, held, route_link)
     print('%d 支路標 -> %s' % (len(signs), out))
 
 

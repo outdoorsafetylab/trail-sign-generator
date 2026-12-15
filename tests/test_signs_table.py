@@ -108,6 +108,80 @@ class SignsTableTest(unittest.TestCase):
         self.assertIn(cell, page)
         self.assertEqual(signs_table.held_cell([]), '')
 
+    def test_route_codes_link_to_their_page_when_asked(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv}
+            - {code: '', name: 乙線, color: '#ff0000', operator: 乙協會, license: CC0-1.0, data: b/BB100.csv}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n')
+        self.put('b/BB100.csv', HEADER + '乙線,0,,24.2,121.2\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, [])
+        linked = signs_table.page(signs, 'now', (), '/trail-signs/{code}')
+        self.assertIn('<td class="c"><a href="/trail-signs/AA100">AA100</a></td>', linked)
+        self.assertIn('<td class="c"></td><td class="c"><span class="dot" style="background:#ff0000"></span>乙線', linked)
+        self.assertIn(signs_table.HELD_NOTE_LINKED, linked)
+        plain = signs_table.page(signs, 'now', ())
+        self.assertIn(signs_table.HELD_NOTE, plain)
+        self.assertIn('<td class="c">AA100</td>', plain)
+        self.assertNotIn('/trail-signs/', plain)
+
+    def test_the_route_page_lists_held_signs_by_part(self):
+        self.routes('''
+            - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: CC0-1.0, data: a/AA100.csv, unplaced: [1], not_installed: [2]}
+            - {code: '', name: 乙線, color: '#ff0000', operator: 乙協會, license: CC0-1.0, data: b/BB100.csv, unplaced: [1]}
+        ''')
+        self.put('a/AA100.csv', HEADER + '甲線,0,,24.1,121.1\n甲線,1,,,\n甲線,2,,,\n')
+        self.put('b/BB100.csv', HEADER + '乙線,0,,24.2,121.2\n乙線,1,,,\n')
+        held = []
+        signs, errors = signs_table.build(self.root, held)
+        self.assertEqual(errors, [])
+        page = signs_table.page(signs, 'now', held, '/trail-signs/{code}')
+        self.assertIn('<td class="h"><div><a href="/trail-signs/AA100#onsite">現場待處理 1</a></div>'
+                      '<div><a href="/trail-signs/AA100#data">資料要修正 1</a></div></td>', page)
+        # A route with no code has no page, so its held signs open in place.
+        self.assertIn('<td class="h">%s</td>' % signs_table.held_cell([h for h in held if h['route_name'] == '乙線']), page)
+        self.assertIn('<details><summary>1</summary>', page)
+
+    def test_route_link_is_checked_before_anything_is_written(self):
+        self.assertIsNone(signs_table.route_link_error('/trail-signs/{code}'))
+        self.assertIsNone(signs_table.route_link_error('https://example.org/r?c={code}'))
+        # Replaced as it is, every time it appears.
+        self.assertEqual(signs_table.route_page('A/B 1', '/r/{code}/{code}'), '/r/A%2FB%201/A%2FB%201')
+        for bad in ('/trail-signs/', '/trail-signs/{code}/{lang}', '/trail-signs/{0}', '/trail-signs/{code',
+                    '/trail-signs/{code}#intro', '/trail-signs/{{code}}', '/trail-signs/{code[0]}',
+                    '/trail-signs/{code:{code}<5}', '/trail-signs/{code}}'):
+            self.assertIsNotNone(signs_table.route_link_error(bad), bad)
+        # main() refuses before it writes: an existing page is left as it was.
+        out = os.path.join(self.root, 'out')
+        os.makedirs(out)
+        with open(os.path.join(out, 'index.html'), 'w') as f:
+            f.write('old')
+        argv = sys.argv
+        sys.argv = ['signs_table.py', '--route-link', '/trail-signs/{code}/{lang}', out]
+        try:
+            with self.assertRaises(SystemExit) as stop:
+                signs_table.main()
+        finally:
+            sys.argv = argv
+        self.assertIn('{lang}', str(stop.exception.code))
+        self.assertEqual(os.listdir(out), ['index.html'])
+        with open(os.path.join(out, 'index.html')) as f:
+            self.assertEqual(f.read(), 'old')
+
+    def test_held_signs_link_to_the_two_parts_of_the_route_page(self):
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'status': st}
+                for n, st in ((1, 'unplaced'), (2, 'not_installed'), (3, 'not_installed'), (4, 'not_on_sign'))]
+        self.assertEqual(signs_table.held_column(held, '/trail-signs/AA100'),
+                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>'
+                         '<div><a href="/trail-signs/AA100#data">資料要修正 2</a></div>')
+        # A part with none is left out.
+        self.assertEqual(signs_table.held_column(held[1:3], '/trail-signs/AA100'),
+                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>')
+        self.assertEqual(signs_table.held_column([], '/trail-signs/AA100'), '')
+        # No page: opened in place, as before.
+        self.assertEqual(signs_table.held_column(held, ''), signs_table.held_cell(held))
+
     def test_positions_not_on_the_sign_can_be_listed_and_are_held(self):
         self.routes('''
             - {code: AA100, name: 甲線, color: '#ffff00', operator: 甲協會, license: ODbL-1.0, data: a/AA100.csv, positions: a/AA100_positions.csv, source: OpenStreetMap, not_on_sign: [7]}

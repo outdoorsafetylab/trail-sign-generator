@@ -323,7 +323,7 @@ def page(signs, built, held=(), route_link=None):
             count[key] = 0
         waiting.setdefault(key, []).append(h)
     e = html.escape
-    downloads = ('<ul class="dl">\n<li><b>%d 支路標</b><a href="signs-odbl.csv" download>下載 CSV</a>'
+    downloads = ('<ul class="dl">\n<li><b>%d 支路標，ODbL 1.0 授權</b><a href="signs-odbl.csv" download>下載 CSV</a>'
                  '<a href="signs-odbl.geojson" download>下載 GeoJSON</a></li>\n</ul>' % len(signs))
     rows = '\n'.join(
         '<tr><td class="c">%s</td><td class="c"><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'

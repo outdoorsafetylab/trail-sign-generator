@@ -13,6 +13,7 @@ signs-odbl.csv 與 signs-odbl.geojson。牌面 CSV 的座標是規劃位置，�
 - 路線代碼重複；沒有代碼的路線，名稱重複
 - routes.yaml 少了必填欄位（含 osm 與 positions），或檔案不存在
 - routes.yaml 還寫著 license 或 source（座標一律取自 OpenStreetMap，不用再寫）
+- data、positions 不是檔案路徑；osm 不是標籤；positions 就是牌面 CSV
 - 牌面 CSV 沒有「里程」欄、里程碼不是整數，或有地標、座標卻沒有里程碼
 - 座標不是有效的緯度、經度（不是數字、超出範圍，例如緯度與經度填反）
 - 座標檔裡同一個里程碼出現兩次
@@ -112,6 +113,10 @@ def route_signs(root, route, errors, held=None):
     if not os.path.exists(path):
         errors.append('%s：找不到 %s' % (label, route['positions']))
         return []
+    if os.path.samefile(path, data):
+        # 牌面 CSV 的座標是規劃位置；座標檔要另外從 OpenStreetMap 產生，每週同步也會覆寫它。
+        errors.append('%s：positions 不能是牌面 CSV，要另外從 OpenStreetMap 產生' % label)
+        return []
     for line, row in read_csv(path)[1]:
         where = '%s 第 %d 列' % (route['positions'], line)
         no = (row.get('里程') or '').strip()
@@ -183,6 +188,13 @@ def build(root, held=None):
         stale = [k for k in ('license', 'source') if k in route]
         if stale:
             errors.append('%s：拿掉 %s，座標一律取自 OpenStreetMap、授權是 ODbL-1.0' % (key, '、'.join(stale)))
+            continue
+        empty = [k for k in ('data', 'positions') if not isinstance(route[k], str) or not route[k].strip()]
+        if empty:
+            errors.append('%s：%s 要寫檔案路徑' % (key, '、'.join(empty)))
+            continue
+        if not isinstance(route['osm'], dict) or not route['osm']:
+            errors.append('%s：osm 要寫挑出這條路線里程樁的標籤，例如 {network: 能高安東軍縱走}' % key)
             continue
         signs.extend(route_signs(root, route, errors, held))
     return signs, errors

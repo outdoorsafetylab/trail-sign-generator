@@ -86,6 +86,32 @@ class SignsTableTest(unittest.TestCase):
                                   'DD100：拿掉 license、source，座標一律取自 OpenStreetMap、授權是 ODbL-1.0'])
         self.assertEqual(signs, [])
 
+    def test_osm_and_the_files_must_be_given(self):
+        self.put('b/BB100.csv', HEADER + '乙線,0,,,\n')
+        self.put('b/BB100_positions.csv', POS + '0,24.1,121.1\n')
+        base = {'code': 'BB100', 'name': '乙線', 'data': 'b/BB100.csv', 'positions': 'b/BB100_positions.csv'}
+        for change, error in (
+                ({'osm': None}, 'osm 要寫挑出這條路線里程樁的標籤'),
+                ({'osm': {}}, 'osm 要寫挑出這條路線里程樁的標籤'),
+                ({'osm': '甲'}, 'osm 要寫挑出這條路線里程樁的標籤'),
+                ({'osm': ['network']}, 'osm 要寫挑出這條路線里程樁的標籤'),
+                ({'positions': None}, 'positions 要寫檔案路徑'),
+                ({'positions': ''}, 'positions 要寫檔案路徑'),
+                ({'data': ' '}, 'data 要寫檔案路徑')):
+            self.lines(dict(base, **change))
+            signs, errors = self.build()
+            self.assertEqual(len(errors), 1, change)
+            self.assertTrue(errors[0].startswith('BB100：' + error), (change, errors))
+            self.assertEqual(signs, [])
+
+    def test_the_positions_file_is_not_the_sign_csv(self):
+        self.lines({'code': 'AA100', 'name': '甲線', 'data': 'a/face.csv', 'positions': './a/face.csv'})
+        # 牌面 CSV 帶著規劃座標，欄位也長得像座標檔：仍然不能拿來當 OpenStreetMap 的座標。
+        self.put('a/face.csv', '里程,緯度,經度\n0,24.1,121.1\n')
+        signs, errors = self.build()
+        self.assertEqual(errors, ['AA100：positions 不能是牌面 CSV，要另外從 OpenStreetMap 產生'])
+        self.assertEqual(signs, [])
+
     def test_a_sign_without_a_place_stops_unless_unplaced(self):
         self.lines({'code': 'AA100', 'name': '甲線'})
         self.put('AA100/AA100.csv', HEADER + '甲線,0,,,\n甲線,1,,,\n')

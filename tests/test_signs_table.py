@@ -120,9 +120,24 @@ class SignsTableTest(unittest.TestCase):
         linked = signs_table.page(signs, 'now', (), '/trail-signs/{code}')
         self.assertIn('<td class="c"><a href="/trail-signs/AA100">AA100</a></td>', linked)
         self.assertIn('<td class="c"></td><td class="c"><span class="dot" style="background:#ff0000"></span>乙線', linked)
+        self.assertIn(signs_table.HELD_NOTE_LINKED, linked)
         plain = signs_table.page(signs, 'now', ())
+        self.assertIn(signs_table.HELD_NOTE, plain)
         self.assertIn('<td class="c">AA100</td>', plain)
         self.assertNotIn('/trail-signs/', plain)
+
+    def test_held_signs_link_to_the_two_parts_of_the_route_page(self):
+        held = [{'route': 'AA100', 'route_name': '甲線', 'no': n, 'landmark': '', 'status': st}
+                for n, st in ((1, 'unplaced'), (2, 'not_installed'), (3, 'not_installed'), (4, 'not_on_sign'))]
+        self.assertEqual(signs_table.held_column(held, '/trail-signs/AA100'),
+                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>'
+                         '<div><a href="/trail-signs/AA100#data">資料要修正 2</a></div>')
+        # A part with none is left out.
+        self.assertEqual(signs_table.held_column(held[1:3], '/trail-signs/AA100'),
+                         '<div><a href="/trail-signs/AA100#onsite">現場待處理 2</a></div>')
+        self.assertEqual(signs_table.held_column([], '/trail-signs/AA100'), '')
+        # No page: opened in place, as before.
+        self.assertEqual(signs_table.held_column(held, ''), signs_table.held_cell(held))
 
     def test_positions_not_on_the_sign_can_be_listed_and_are_held(self):
         self.routes('''

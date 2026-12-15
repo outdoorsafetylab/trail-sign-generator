@@ -25,7 +25,8 @@ signs-cc0.geojson，ODbL 路線寫進 signs-odbl.csv 與 signs-odbl.geojson。�
     python3 tools/signs_table.py [--route-link 網址] [輸出目錄，預設 dist]
 
 給 --route-link（含 {code}，例如 /trail-signs/{code}）時，說明頁的路線代碼連到
-那條路線自己的頁面；沒有代碼的路線不連。
+那條路線自己的頁面，「待確認」依那一頁的兩段（錨點 onsite、data）分開計數並連過去；
+沒有代碼的路線不連。
 """
 import csv
 import datetime
@@ -233,7 +234,7 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 {rows}
 </tbody>
 </table></div>
-<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 多出、牌面上沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。</small></p>
+<p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。{held_note}</small></p>
 <h2>授權</h2>
 <ul>
 <li><a href="{cc0}">CC0 1.0</a>：放棄所有權利，怎麼用都可以，不必標出處。</li>
@@ -270,13 +271,47 @@ def held_cell(held):
     return '<details><summary>%d</summary>%s</details>' % (len(held), ''.join(parts))
 
 
+# 有路線頁時，「待確認」依路線頁的兩段分開計數，各自連到那一段（錨點 onsite、data）：
+# 沒有施作的要到現場掛牌，其餘是資料要改。
+HELD_SECTIONS = (('onsite', '現場待處理', ('not_installed',)),
+                 ('data', '資料要修正', ('unplaced', 'not_on_sign')))
+
+
+HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 多出、牌面上沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。'
+HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場待處理」是牌子沒有掛；「資料要修正」是 OpenStreetMap 上還沒有人標上這支的里程樁，或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有。路線頁另外列出山友回報、還沒排除的問題。'
+
+
+def held_links(held, page):
+    """有路線頁時「待確認」那一格：每一段一個連到該段的支數，0 支的段不寫。"""
+    e = html.escape
+    parts = []
+    for anchor, label, statuses in HELD_SECTIONS:
+        n = sum(1 for h in held if h['status'] in statuses)
+        if n:
+            parts.append('<div><a href="%s#%s">%s %d</a></div>' % (e(page), anchor, label, n))
+    return ''.join(parts)
+
+
+def held_column(held, page):
+    """「待確認」那一格：有路線頁時連過去，沒有時點開看。"""
+    return held_links(held, page) if page else held_cell(held)
+
+
+def route_page(code, route_link):
+    """路線自己的頁面網址；沒有 route_link 或沒有代碼時是空字串。"""
+    if not route_link or not code:
+        return ''
+    return route_link.format(code=urllib.parse.quote(code, safe=''))
+
+
 def route_cell(code, route_link):
     """路線代碼那一格。有 route_link（例如 /trail-signs/{code}）時，有代碼的路線連到
     它自己的頁面。"""
     e = html.escape
-    if not route_link or not code:
+    page = route_page(code, route_link)
+    if not page:
         return e(code)
-    return '<a href="%s">%s</a>' % (e(route_link.format(code=urllib.parse.quote(code, safe=''))), e(code))
+    return '<a href="%s">%s</a>' % (e(page), e(code))
 
 
 def page(signs, built, held=(), route_link=None):
@@ -303,10 +338,10 @@ def page(signs, built, held=(), route_link=None):
         '<tr><td class="c">%s</td><td class="c"><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
         '<td class="c">%s</td><td class="n">%d</td><td class="h">%s</td><td>%s</td><td class="c">%s</td></tr>' % (
             route_cell(s['route'], route_link), e(s['color']), e(s['route_name']), e(s['operator']), e(s['installed']),
-            count[(s['route'], s['route_name'])], held_cell(waiting.get((s['route'], s['route_name']), [])),
+            count[(s['route'], s['route_name'])], held_column(waiting.get((s['route'], s['route_name']), []), route_page(s['route'], route_link)),
             e(s['source']), e(LICENSES[s['license']][1]))
         for s in routes)
-    return PAGE.format(downloads=downloads, rows=rows,
+    return PAGE.format(downloads=downloads, rows=rows, held_note=HELD_NOTE_LINKED if route_link else HELD_NOTE,
                        cc0=LICENSES['CC0-1.0'][2], odbl=LICENSES['ODbL-1.0'][2], repo=REPO, built=built)
 
 

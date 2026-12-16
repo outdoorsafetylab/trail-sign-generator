@@ -14,6 +14,7 @@ ROUTES = '''
     # 甲線
     - code: AA100
       name: 甲線
+      area: 甲山區
       color: '#ffff00'
       operator: 甲協會
       data: a/AA100.csv
@@ -23,6 +24,7 @@ ROUTES = '''
       unplaced: [2, 3]
     - code: BB100
       name: 乙線
+      area: 甲山區
       color: '#ff0000'
       operator: 乙協會
       data: b/BB100.csv
@@ -124,6 +126,7 @@ class OsmSyncTest(unittest.TestCase):
         self.put('routes.yaml', '''
             - code: ''
               name: 丙線
+              area: 甲山區
               color: '#ffff00'
               operator: 丙協會
               data: c/C.csv

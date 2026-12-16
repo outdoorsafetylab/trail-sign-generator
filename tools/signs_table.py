@@ -38,7 +38,7 @@ import urllib.parse
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REQUIRED = ('code', 'name', 'color', 'operator', 'data', 'positions', 'osm')
+REQUIRED = ('code', 'name', 'area', 'color', 'operator', 'data', 'positions', 'osm')
 REPO = 'https://github.com/outdoorsafetylab/trail-sign-generator'
 SOURCE = 'OpenStreetMap'
 LICENSE = 'ODbL-1.0'
@@ -192,6 +192,9 @@ def build(root, held=None):
         empty = [k for k in ('data', 'positions') if not isinstance(route[k], str) or not route[k].strip()]
         if empty:
             errors.append('%s：%s 要寫檔案路徑' % (key, '、'.join(empty)))
+            continue
+        if not isinstance(route['area'], str) or not route['area'].strip():
+            errors.append('%s：area 要寫路線所在的區域，例如 玉山後四峰' % key)
             continue
         if not isinstance(route['osm'], dict) or not route['osm']:
             errors.append('%s：osm 要寫挑出這條路線里程樁的標籤，例如 {network: 能高安東軍縱走}' % key)

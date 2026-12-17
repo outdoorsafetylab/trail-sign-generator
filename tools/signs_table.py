@@ -273,8 +273,8 @@ HELD_SECTIONS = (('onsite', '現場問題', ('not_installed',)),
                  ('data', '資料問題', ('unplaced', 'not_on_sign')))
 
 
-HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是還沒有人標上這支的里程樁，「沒有施作」是牌子沒有掛，「OpenStreetMap 上有、牌面 CSV 沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。'
-HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場問題」是牌子沒有掛；「資料問題」是 OpenStreetMap 上還沒有人標上這支的里程樁，或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。路線頁另外列出山友回報、還沒排除的問題。'
+HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是從 OpenStreetMap 抓到的這條路線里程樁裡沒有這一支（可能還沒有人標，或標籤對不上），「沒有施作」是到過現場確認牌子沒有掛，「OpenStreetMap 上有、牌面 CSV 沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。'
+HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場問題」是到過現場確認牌子沒有掛；「資料問題」是從 OpenStreetMap 抓到的這條路線里程樁裡沒有這一支（可能還沒有人標，或標籤對不上），或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。路線頁另外列出山友回報、還沒排除的問題。'
 
 
 def held_links(held, page):

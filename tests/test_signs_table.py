@@ -244,7 +244,7 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual([s['no'] for s in signs], [0, 1])
         self.assertEqual([(h['no'], h['status']) for h in held], [(7, 'not_on_sign')])
-        self.assertIn('<div>OpenStreetMap 多出、牌面上沒有：7</div>', signs_table.held_cell(held))
+        self.assertIn('<div>OpenStreetMap 上有、牌面 CSV 沒有：7</div>', signs_table.held_cell(held))
 
     def test_not_on_sign_must_name_a_number_only_the_positions_have(self):
         self.lines({'code': 'AA100', 'name': '甲線', 'not_on_sign': [1, 9]})

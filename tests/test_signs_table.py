@@ -374,8 +374,12 @@ class SignsTableTest(unittest.TestCase):
         self.assertEqual([x['properties']['route'] for x in g['features']], ['AA100', 'BB200', 'BB200'])
         with open(os.path.join(out, 'index.html'), encoding='utf-8') as f:
             index = f.read()
-        self.assertIn('<li><b>共 3 支路標，ODbL 1.0 授權</b><a href="signs-odbl.csv" download>下載 CSV</a>'
-                      '<a href="signs-odbl.geojson" download>下載 GeoJSON</a></li>', index)
+        self.assertIn('<p class="dl"><b>共 3 支路標，ODbL 1.0 授權</b><a href="signs-odbl.csv" download>下載 CSV</a>'
+                      '<a href="signs-odbl.geojson" download>下載 GeoJSON</a></p>', index)
+        # 下載與授權寫成段落，不用項目符號。
+        self.assertNotIn('<ul>', index)
+        self.assertNotIn('<li>', index)
+        self.assertIn('<h2>授權</h2>\n<p><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>', index)
         self.assertNotIn('CC0', index)
         self.assertNotIn('cc0', index)
         self.assertIn('href="https://opendatacommons.org/licenses/odbl/1-0/"', index)

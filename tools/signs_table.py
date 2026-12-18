@@ -215,7 +215,7 @@ h1{{font-size:1.5rem}} h2{{font-size:1.15rem;margin-top:1.6em}}
 table{{border-collapse:collapse;width:100%;font-size:.95rem}} .wrap{{overflow-x:auto}} th,td.c{{white-space:nowrap}}
 th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
-.dl li{{margin:4px 0}} .dl b{{display:inline-block;min-width:10em;margin-right:12px}}
+.dl b{{display:inline-block;margin-right:12px}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
 small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:pointer;color:#0d6efd}} td.h div{{margin:4px 0;font-size:.9rem}}
 </style>
@@ -233,9 +233,7 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 </table></div>
 <p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。{held_note}</small></p>
 <h2>授權</h2>
-<ul>
-<li><a href="{odbl}">ODbL 1.0</a>：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標 © OpenStreetMap contributors。</li>
-</ul>
+<p><a href="{odbl}">ODbL 1.0</a>：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標 © OpenStreetMap contributors。</p>
 <h2>新增或更正路線</h2>
 <p>資料放在 <a href="{repo}">trail-sign-generator</a>，每條路線一份牌面 CSV。新增路線的方式見 <a href="{repo}/blob/master/CONTRIBUTING.md">投稿說明</a>。</p>
 <p><small>產生於 {built}</small></p>
@@ -338,8 +336,8 @@ def page(signs, built, held=(), route_link=None):
             count[key] = 0
         waiting.setdefault(key, []).append(h)
     e = html.escape
-    downloads = ('<ul class="dl">\n<li><b>共 %d 支路標，ODbL 1.0 授權</b><a href="signs-odbl.csv" download>下載 CSV</a>'
-                 '<a href="signs-odbl.geojson" download>下載 GeoJSON</a></li>\n</ul>' % len(signs))
+    downloads = ('<p class="dl"><b>共 %d 支路標，ODbL 1.0 授權</b><a href="signs-odbl.csv" download>下載 CSV</a>'
+                 '<a href="signs-odbl.geojson" download>下載 GeoJSON</a></p>' % len(signs))
     rows = '\n'.join(
         '<tr><td class="c">%s</td><td class="c"><span class="dot" style="background:%s"></span>%s</td><td>%s</td>'
         '<td class="c">%s</td><td class="n">%d</td><td class="h">%s</td></tr>' % (

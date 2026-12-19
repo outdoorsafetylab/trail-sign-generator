@@ -25,7 +25,7 @@ signs-odbl.csv 與 signs-odbl.geojson。牌面 CSV 的座標是規劃位置，�
 
 給 --route-link（含 {code}，例如 /trail-signs/{code}）時，說明頁的路線代碼連到
 那條路線自己的頁面，「待確認」依那一頁的兩段（錨點 onsite、data）分開計數並連過去；
-沒有代碼的路線不連。
+沒有代碼的路線不連；並多一節「回報與處理」，說明在發佈端回報路標問題之後怎麼處理。
 """
 import csv
 import datetime
@@ -217,6 +217,10 @@ th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
 .dl b{{display:inline-block;margin-right:12px}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
+.flow{{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:640px;margin:12px 0;font-size:.95rem}}
+.fb{{border:1px solid #ced4da;border-radius:8px;padding:8px 10px;background:#f8f9fa}} .fb small{{display:block}}
+.fb.top,.fb.end{{grid-column:1/3;text-align:center}} .fb ul{{margin:4px 0;padding-left:1.2em}} .fb.span{{grid-column:2;grid-row:span 3}} .fb.fk{{font-weight:600;text-align:center;background:#fff;border-color:#868e96;display:flex;align-items:center;justify-content:center}}
+.fa{{text-align:center;color:#868e96;line-height:1.4}}
 small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:pointer;color:#0d6efd}} td.h div{{margin:4px 0;font-size:.9rem}}
 </style>
 </head>
@@ -232,7 +236,7 @@ small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:poin
 </tbody>
 </table></div>
 <p><small>座標取自施作後依實際位置標在 OpenStreetMap 上的里程樁。{held_note}</small></p>
-<h2>授權</h2>
+{report}<h2>授權</h2>
 <p><a href="{odbl}">ODbL 1.0</a>：使用時標明出處；改過或混進其他資料後再公開，要以同樣的授權提供。座標 © OpenStreetMap contributors。</p>
 <h2>新增或更正路線</h2>
 <p>資料放在 <a href="{repo}">trail-sign-generator</a>，每條路線一份牌面 CSV。新增路線的方式見 <a href="{repo}/blob/master/CONTRIBUTING.md">投稿說明</a>。</p>
@@ -273,6 +277,32 @@ HELD_SECTIONS = (('onsite', '現場問題', ('not_installed',)),
 
 HELD_NOTE = '「待確認」的路標不在下載檔裡，點開數字看是哪幾支：「OpenStreetMap 上沒有」是從 OpenStreetMap 抓到的這條路線里程樁裡沒有這一支（可能還沒有人標，或標籤對不上），「沒有施作」是到過現場確認牌子沒有掛，「OpenStreetMap 上有、牌面 CSV 沒有」是 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。'
 HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路線頁看是哪幾支：「現場問題」是到過現場確認牌子沒有掛；「資料問題」是從 OpenStreetMap 抓到的這條路線里程樁裡沒有這一支（可能還沒有人標，或標籤對不上），或 OpenStreetMap 上有這個里程碼的里程樁，但牌面 CSV 沒有，要比對是哪一邊錯。路線頁另外列出山友回報、還沒排除的問題。'
+
+
+# 路標回報怎麼處理。回報與處理都在發佈端的網站上，只在給了 --route-link（發佈端有
+# 路線頁）時寫出來；說法照發佈端的處理結果：已改 OpenStreetMap、已改路標資料、資料不需修改。
+REPORT_SECTION = (
+    '<h2>回報與處理</h2>\n'
+    '<div class="flow">'
+    '<div class="fb top"><b>山友在路線頁或<a href="https://gpx.oslab.tw/?layers=signs">地圖</a>上點路標回報</b>'
+    '<small>公開在地圖與路線頁上，經過的山友可以確認仍在或已排除</small></div>'
+    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb fk">號碼不符、位置不符或遺失</div><div class="fb fk">汙損或臨時手寫</div>'
+    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb">管理員查過；不清楚就在回報下留言詢問，回報的人會收到通知、可以回覆</div>'
+    '<div class="fb span">施作單位到現場補換<small>網站不會知道哪天換好，所以靠現場確認</small></div>'
+    '<div class="fa">↓</div>'
+    '<div class="fb">記下處理結果：<ul><li>已改 OpenStreetMap</li><li>已改路標資料</li><li>資料不需修改</li></ul>'
+    '<small>前兩種附修改的連結；資料不需修改要寫理由，例如回報的人看錯了，理由會顯示在回報上</small></div>'
+    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb">回報同一件事的人在網站上收到通知<small>管理員要補充說明就在回報下留言，回報的人可以回覆</small></div>'
+    '<div class="fb">經過的山友到現場確認已排除</div>'
+    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb end">結案，地圖上的回報變成空心的點</div>'
+    '</div>\n'
+    '<p>遺失的路標，如果有現場照片或到過的人確認當初就沒有施作，不改牌面 CSV，改在路線資料標成「沒有施作」，'
+    '列在上面路線的「待確認」裡，記「已改路標資料」；真的被拿走、要補掛的，記「資料不需修改」並寫明。</p>\n'
+    '<p><small>改了 OpenStreetMap 之後，地圖上的路標要等下次同步才會跟著變。</small></p>\n')
 
 
 def held_links(held, page):
@@ -321,7 +351,8 @@ def route_cell(code, route_link):
 
 
 def page(signs, built, held=(), route_link=None):
-    """說明頁：總表的下載連結、每條路線一列（含待確認的路標）、授權說明。"""
+    """說明頁：總表的下載連結、每條路線一列（含待確認的路標）、授權說明；有 route_link
+    時另有回報與處理的說明。"""
     routes, count, waiting = [], {}, {}
     for s in signs:
         key = (s['route'], s['route_name'])
@@ -345,6 +376,7 @@ def page(signs, built, held=(), route_link=None):
             count[(s['route'], s['route_name'])], held_column(waiting.get((s['route'], s['route_name']), []), route_page(s['route'], route_link)))
         for s in routes)
     return PAGE.format(downloads=downloads, rows=rows, held_note=HELD_NOTE_LINKED if route_link else HELD_NOTE,
+                       report=REPORT_SECTION if route_link else '',
                        odbl=LICENSE_URL, repo=REPO, built=built)
 
 

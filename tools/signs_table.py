@@ -217,9 +217,9 @@ th,td{{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left}}
 td.n{{text-align:right}} .dot{{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1px solid #868e96;margin-right:6px;vertical-align:-1px}}
 .dl b{{display:inline-block;margin-right:12px}}
 .dl a{{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid #ced4da;border-radius:6px;text-decoration:none}}
-.flow{{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:640px;margin:12px 0;font-size:.95rem}}
+.flow{{display:grid;grid-template-columns:repeat(6,1fr);gap:0 12px;max-width:640px;margin:12px 0;font-size:.95rem}} .flow>*{{grid-column:span 3}} .flow>.k3{{grid-column:span 2}}
 .fb{{border:1px solid #ced4da;border-radius:8px;padding:8px 10px;background:#f8f9fa}} .fb small{{display:block}}
-.fb.top,.fb.end{{grid-column:1/3;text-align:center}} .fb ul{{margin:4px 0;padding-left:1.2em}} .fb.span{{grid-column:2;grid-row:span 3}} .fb.fk{{font-weight:600;text-align:center;background:#fff;border-color:#868e96;display:flex;align-items:center;justify-content:center}}
+.fb.top,.fb.end{{grid-column:1/7;text-align:center}} .fb ul{{margin:4px 0;padding-left:1.2em}} .fb.span{{grid-column:4/7;grid-row:span 3}} .fa.fork{{display:flex;justify-content:space-around}} .fb.fk small{{font-weight:400;margin-top:2px}} .fb.fk{{font-weight:600;text-align:center;background:#fff;border-color:#868e96;display:flex;align-items:center;justify-content:center}}
 .fa{{text-align:center;color:#868e96;line-height:1.4}}
 small{{color:#495057}} td.h{{min-width:4em;max-width:18em}} summary{{cursor:pointer;color:#0d6efd}} td.h div{{margin:4px 0;font-size:.9rem}}
 </style>
@@ -284,25 +284,32 @@ HELD_NOTE_LINKED = '「待確認」的路標不在下載檔裡，點數字到路
 REPORT_SECTION = (
     '<h2>回報與處理</h2>\n'
     '<div class="flow">'
-    '<div class="fb top"><b>山友在路線頁或<a href="https://gpx.oslab.tw/?layers=signs">地圖</a>上點路標回報</b>'
-    '<small>公開在地圖與路線頁上，經過的山友可以確認仍在或已排除</small></div>'
-    '<div class="fa">↓</div><div class="fa">↓</div>'
-    '<div class="fb fk">號碼不符、位置不符或遺失</div><div class="fb fk">汙損或臨時手寫</div>'
-    '<div class="fa">↓</div><div class="fa">↓</div>'
-    '<div class="fb">管理員查過；不清楚就在回報下留言詢問，回報的人會收到通知、可以回覆</div>'
+    '<div class="fb top"><b>山友在路線頁或<a href="https://gpx.oslab.tw/?layers=signs">地圖</a>上點路標回報</b><small>公開在地圖與路線頁上，經過的山友可以確認仍在或已排除</small></div>'
+    '<div class="fa k3">↓</div>'
+    '<div class="fa k3">↓</div>'
+    '<div class="fa k3">↓</div>'
+    '<div class="fb fk k3"><span>號碼不符、位置不符<small>牌面上的號碼，或地圖上的位置，跟現場不一樣</small></span></div>'
+    '<div class="fb fk k3"><span>缺少<small>可能是原本就沒規劃要做、現場判斷不用做，或本來有施作但因故不見了</small></span></div>'
+    '<div class="fb fk k3"><span>汙損或臨時手寫<small>牌子髒了、壞了，或不見後暫時用空白牌手寫號碼掛上</small></span></div>'
+    '<div class="fa k3">↓</div>'
+    '<div class="fa fork k3"><span>↙</span><span>↘</span></div>'
+    '<div class="fa k3">↓</div>'
+    '<div class="fb">管理員進行確認<small>在 OpenStreetMap 上核對，或向施作單位確認；還不清楚就在回報下留言詢問，回報的人會收到通知、可以回覆</small></div>'
     '<div class="fb span">施作單位到現場補換<small>網站不會知道哪天換好，所以靠現場確認</small></div>'
     '<div class="fa">↓</div>'
-    '<div class="fb">記下處理結果：<ul><li>已改 OpenStreetMap</li><li>已改路標資料</li><li>資料不需修改</li></ul>'
-    '<small>前兩種附修改的連結；資料不需修改要寫理由，例如回報的人看錯了，理由會顯示在回報上</small></div>'
-    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb">回覆確認結果<ul><li>已改 OpenStreetMap</li><li>已改路標資料</li><li>資料不需修改</li></ul><small>前兩種附修改的連結；資料不需修改要寫理由，例如回報的人看錯了，理由會顯示在回報上</small></div>'
+    '<div class="fa">↓</div>'
+    '<div class="fa">↓</div>'
     '<div class="fb">回報同一件事的人在網站上收到通知<small>管理員要補充說明就在回報下留言，回報的人可以回覆</small></div>'
-    '<div class="fb">經過的山友到現場確認已排除</div>'
-    '<div class="fa">↓</div><div class="fa">↓</div>'
+    '<div class="fb">施作人員補上後，或經過的山友，在現場確認已排除</div>'
+    '<div class="fa">↓</div>'
+    '<div class="fa">↓</div>'
     '<div class="fb end">結案，地圖上的回報變成空心的點</div>'
     '</div>\n'
-    '<p>遺失的路標，如果有現場照片或到過的人確認當初就沒有施作，不改牌面 CSV，改在路線資料標成「沒有施作」，'
+    '<p>缺少的路標，如果有現場照片或到過的人確認當初就沒有施作，不改牌面 CSV，改在路線資料標成「沒有施作」，'
     '列在上面路線的「待確認」裡；OpenStreetMap 上標了這支的，也把那個里程樁刪掉。處理結果依改了哪裡，'
-    '記「已改路標資料」或「已改 OpenStreetMap」。真的被拿走、要補掛的，記「資料不需修改」並寫明。</p>\n'
+    '記「已改路標資料」或「已改 OpenStreetMap」。本來有施作、但因故不見了要補掛的，不記處理結果，'
+    '跟汙損一樣等施作單位補掛，再由施作人員或經過的山友在現場確認已排除。</p>\n'
     '<p><small>改了 OpenStreetMap 之後，魯地圖要等每週重建才會跟著變。這裡的路標資料每週和 OpenStreetMap 比對一次，變動經人審過、網站更新之後才會跟著變。</small></p>\n')
 
 

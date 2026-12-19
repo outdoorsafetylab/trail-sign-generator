@@ -180,8 +180,16 @@ class SignsTableTest(unittest.TestCase):
         self.assertLess(linked.index('<h2>路線</h2>'), linked.index('<h2>回報與處理</h2>'))
         self.assertLess(linked.index('<h2>回報與處理</h2>'), linked.index('<h2>授權</h2>'))
         section = linked[linked.index('<h2>回報與處理</h2>'):linked.index('<h2>授權</h2>')]
-        for words in ('號碼不符、位置不符<small>', '缺少<small>可能是原本就沒規劃要做、現場判斷不用做，或本來有施作但因故不見了',
-                      '汙損或臨時手寫<small>', '<span>↙</span><span>↘</span>',
+        # Missing is between the two it may turn out to be, and only it forks.
+        kinds = ['號碼不符、位置不符<small>牌面上的號碼，或地圖上的位置，跟現場不一樣</small>',
+                 '缺少<small>可能是原本就沒規劃要做、現場判斷不用做，或本來有施作但因故不見了</small>',
+                 '汙損或臨時手寫<small>牌子髒了、壞了，或不見後暫時用空白牌手寫號碼掛上</small>']
+        at = [section.index(k) for k in kinds]
+        self.assertEqual(at, sorted(at))
+        fork = section.index('<div class="fa fork k3"><span>↙</span><span>↘</span></div>')
+        self.assertEqual(section[at[2]:fork].count('<div class="fa'), 1)
+        self.assertEqual(section.count('↙'), 1)
+        for words in ('<span>↙</span><span>↘</span>',
                       '管理員進行確認<small>在 OpenStreetMap 上核對，或向施作單位確認', '回覆確認結果<ul>',
                       '<li>已改 OpenStreetMap</li>', '<li>已改路標資料</li>', '<li>資料不需修改</li>',
                       '施作單位到現場補換', '施作人員補上後，或經過的山友，在現場確認已排除', '「沒有施作」', '把那個里程樁刪掉',

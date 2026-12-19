@@ -303,7 +303,7 @@ REPORT_SECTION = (
     '<p>遺失的路標，如果有現場照片或到過的人確認當初就沒有施作，不改牌面 CSV，改在路線資料標成「沒有施作」，'
     '列在上面路線的「待確認」裡；OpenStreetMap 上標了這支的，也把那個里程樁刪掉。處理結果依改了哪裡，'
     '記「已改路標資料」或「已改 OpenStreetMap」。真的被拿走、要補掛的，記「資料不需修改」並寫明。</p>\n'
-    '<p><small>改了 OpenStreetMap 之後，魯地圖要等每週重建，這裡的路標資料要等每週同步，才會跟著變。</small></p>\n')
+    '<p><small>改了 OpenStreetMap 之後，魯地圖要等每週重建才會跟著變。這裡的路標資料每週和 OpenStreetMap 比對一次，變動經人審過、網站更新之後才會跟著變。</small></p>\n')
 
 
 def held_links(held, page):

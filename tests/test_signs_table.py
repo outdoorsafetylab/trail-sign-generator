@@ -182,7 +182,7 @@ class SignsTableTest(unittest.TestCase):
         section = linked[linked.index('<h2>回報與處理</h2>'):linked.index('<h2>授權</h2>')]
         for words in ('號碼不符、位置不符或遺失', '汙損或臨時手寫', '<li>已改 OpenStreetMap</li>', '<li>已改路標資料</li>',
                       '<li>資料不需修改</li>',
-                      '施作單位到現場補換', '確認已排除', '「沒有施作」', '把那個里程樁刪掉'):
+                      '施作單位到現場補換', '確認已排除', '「沒有施作」', '把那個里程樁刪掉', '每週和 OpenStreetMap 比對一次', '變動經人審過、網站更新之後'):
             self.assertIn(words, section)
         plain = signs_table.page(signs, 'now', ())
         self.assertIn(signs_table.HELD_NOTE, plain)

@@ -180,10 +180,15 @@ class SignsTableTest(unittest.TestCase):
         self.assertLess(linked.index('<h2>路線</h2>'), linked.index('<h2>回報與處理</h2>'))
         self.assertLess(linked.index('<h2>回報與處理</h2>'), linked.index('<h2>授權</h2>'))
         section = linked[linked.index('<h2>回報與處理</h2>'):linked.index('<h2>授權</h2>')]
-        for words in ('號碼不符、位置不符或遺失', '汙損或臨時手寫', '<li>已改 OpenStreetMap</li>', '<li>已改路標資料</li>',
-                      '<li>資料不需修改</li>',
-                      '施作單位到現場補換', '確認已排除', '「沒有施作」', '把那個里程樁刪掉', '每週和 OpenStreetMap 比對一次', '變動經人審過、網站更新之後'):
+        for words in ('號碼不符、位置不符<small>', '缺少<small>可能是原本就沒規劃要做、現場判斷不用做，或本來有施作但因故不見了',
+                      '汙損或臨時手寫<small>', '<span>↙</span><span>↘</span>',
+                      '管理員進行確認<small>在 OpenStreetMap 上核對，或向施作單位確認', '回覆確認結果<ul>',
+                      '<li>已改 OpenStreetMap</li>', '<li>已改路標資料</li>', '<li>資料不需修改</li>',
+                      '施作單位到現場補換', '施作人員補上後，或經過的山友，在現場確認已排除', '「沒有施作」', '把那個里程樁刪掉',
+                      '本來有施作、但因故不見了要補掛的，不記處理結果', '每週和 OpenStreetMap 比對一次', '變動經人審過、網站更新之後'):
             self.assertIn(words, section)
+        # A missing sign may be our data's or the trail's: it is told by itself, not with either side.
+        self.assertNotIn('遺失', section)
         plain = signs_table.page(signs, 'now', ())
         self.assertIn(signs_table.HELD_NOTE, plain)
         self.assertNotIn('回報與處理', plain)
